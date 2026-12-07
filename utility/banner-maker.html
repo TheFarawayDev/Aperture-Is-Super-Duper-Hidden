@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#161c23">
+<title>Banner Maker — Aperture</title>
+<meta name="description" content="Make clean header banners, disclaimers and license badges for mod pages, READMEs and docs. Download sharp PNGs. Runs in your browser.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b8fe8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M14.31 8l5.74 9.94M9.69 8h11.48M7.38 12l5.74-9.94M9.69 16L3.95 6.06M14.31 16H2.83m13.79-4l-5.74 9.94'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;700&family=Montserrat:wght@500;700;900&family=Oswald:wght@500;700&family=Bebas+Neue&family=Rajdhani:wght@600;700&family=Orbitron:wght@600;900&family=JetBrains+Mono:wght@500;800&family=Playfair+Display:wght@600;900&family=Cinzel:wght@600;900&family=Russo+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<style>
+:root{--bg:#161c23;--surface:#212a34;--surface-2:#283340;--surface-3:#30404f;--inset:rgba(6,10,14,.3);--hair:rgba(255,255,255,.07);--hair-2:rgba(255,255,255,.13);--text:#e8edf3;--t2:#b4c0cf;--t3:#8795a8;--accent:#5b8fe8;--a2:#8fb3f5;--green:#5fb894;--amber:#d8a44b;--rose:#e0707a;--shadow:0 1px 2px rgba(2,5,9,.35),0 14px 32px -18px rgba(2,5,9,.7)}
+*{box-sizing:border-box}html{background:var(--bg);color-scheme:dark}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;color:var(--text);font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;background:radial-gradient(900px 480px at 50% -10%,rgba(91,143,232,.13),transparent 62%),var(--bg)}
+a{color:var(--a2)}button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hdr-wrap{order:-1;position:sticky;top:0;z-index:40;padding:6px 10px 0}
+.hdr{min-height:56px;padding:8px 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(27,35,44,.96);border:1px solid var(--hair);border-radius:18px;box-shadow:var(--shadow)}
+.crumbs{display:flex;align-items:center;gap:2px;color:var(--t3);font-size:13px;min-width:0;flex:1;overflow:hidden}
+.home{order:-1;margin-right:2px;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:12px;border:1px solid var(--hair-2);color:var(--t2);text-decoration:none;font-size:13.5px;font-weight:500}.home:hover{background:var(--surface-2);color:#fff}
+main{flex:1;width:100%;padding:22px 16px 8px}
+.head h1{margin:0;font-size:clamp(26px,3.6vw,34px);letter-spacing:-.02em;line-height:1.15}.head p{margin:6px 0 0;color:var(--t2);max-width:72ch;font-size:15px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.badges span{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:99px;background:rgba(95,184,148,.1);border:1px solid rgba(95,184,148,.28);color:#9fd9c0;font-size:12px;font-weight:500}
+.card{background:var(--surface);border:1px solid var(--hair);border-radius:22px;padding:clamp(16px,2.4vw,24px);box-shadow:var(--shadow)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}
+@media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
+.lbl{display:block;font-size:12px;font-weight:600;color:var(--t2);margin:0 0 6px;letter-spacing:.01em}.lbl small{color:var(--t3);font-weight:400}
+.sub{margin:22px 0 10px;font-size:11.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--t3);display:flex;align-items:center;gap:10px}
+.sub:first-child{margin-top:0}.sub::after{content:"";flex:1;height:1px;background:var(--hair)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:11px;border:1px solid var(--hair);background:transparent;color:var(--t2);cursor:pointer;font-size:13px;font-weight:500}
+.chip:hover{background:var(--surface-2);color:#fff}.chip.on{background:rgba(91,143,232,.15);border-color:rgba(91,143,232,.45);color:#fff}
+.seg{display:inline-flex;padding:4px;gap:2px;border-radius:14px;background:var(--inset);border:1px solid var(--hair);max-width:100%;overflow-x:auto;vertical-align:middle}
+.seg button{border:0;background:transparent;height:32px;padding:0 12px;border-radius:10px;color:var(--t2);cursor:pointer;font-weight:600;font-size:12.5px;white-space:nowrap;display:inline-flex;align-items:center;gap:7px}.seg button:hover{color:#fff}.seg button.on{background:var(--surface-3);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.06) inset}
+.seg.full{display:flex;width:100%}.seg.full button{flex:1;justify-content:center}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}@media(max-width:560px){.f{grid-template-columns:minmax(0,1fr)}}
+.f>div{min-width:0}.f .full{grid-column:1/-1}
+.inp{width:100%;height:42px;padding:0 12px;border-radius:12px;background:var(--inset);border:1px solid var(--hair);outline:none;transition:border-color .15s,box-shadow .15s}
+.inp:focus{border-color:rgba(91,143,232,.55);box-shadow:0 0 0 3px rgba(91,143,232,.14)}.inp::placeholder{color:#5c6b7d}
+select.inp{appearance:none;-webkit-appearance:none;padding-right:30px;background:var(--inset) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238795a8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center;cursor:pointer}
+select.inp optgroup{background:#1a2129;color:var(--t3)}select.inp option{background:#212a34;color:var(--text)}
+.row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.row>div{min-width:0}
+.sw{display:inline-flex;align-items:center;gap:8px;color:var(--t2);font-size:13px;cursor:pointer;user-select:none}.sw input{accent-color:var(--accent);width:16px;height:16px;margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 16px;border-radius:12px;border:1px solid var(--hair-2);background:transparent;color:var(--t2);cursor:pointer;font-weight:600;font-size:13.5px;white-space:nowrap}.btn:hover{background:var(--surface-2);color:#fff}
+.btn.pri{background:var(--accent);border-color:transparent;color:#0e1620}.btn.pri:hover{background:var(--a2)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{height:34px;padding:0 12px;font-size:12.5px;border-radius:10px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hint{font-size:12.5px;color:var(--t3);margin-top:8px}
+input[type=range]{width:100%;accent-color:var(--accent);height:22px;margin:0}
+.rng{display:flex;align-items:center;gap:10px}.rng output{min-width:46px;text-align:right;font-size:12.5px;color:var(--t2);font-variant-numeric:tabular-nums}
+
+/* preview */
+.stage-card{margin-top:20px;position:sticky;top:72px;z-index:20}
+@media(max-width:980px),(max-height:820px){.stage-card{position:static}}
+.stage-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.dims{font-size:12.5px;color:var(--t3);font-variant-numeric:tabular-nums}.dims b{color:var(--t2);font-weight:600}
+.stage{border-radius:16px;border:1px solid var(--hair);padding:clamp(14px,3vw,30px);display:flex;justify-content:center;align-items:center;overflow:auto;min-height:120px;background:#0d1117;transition:background .2s}
+.stage.light{background:#f6f8fa}.stage.check{background:#2a2f36 repeating-conic-gradient(#323943 0 25%,#262b31 0 50%) 0 0/20px 20px}
+.stage canvas{display:block;max-width:100%;height:auto;max-height:52vh;object-fit:contain}
+.stage-card .acts{margin-top:14px}
+.acts .sep{flex:1}
+
+/* presets */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:10px;max-height:290px;overflow:auto;padding-right:4px}
+.pbtn{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:12px;border:1px solid var(--hair);background:rgba(255,255,255,.02);color:var(--text);cursor:pointer;text-align:left;font-size:13px;font-weight:600;transition:background .15s,border-color .15s,transform .15s}
+.pbtn:hover{background:var(--surface-2);border-color:var(--hair-2);transform:translateY(-1px)}
+.pbtn i{width:18px;text-align:center;color:var(--a2);font-size:15px;flex:none}
+.pbtn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* icons */
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px;max-height:212px;overflow:auto;padding:8px;border-radius:14px;background:var(--inset);border:1px solid var(--hair);margin-top:10px}
+.ibtn{aspect-ratio:1;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--t2);cursor:pointer;font-size:16px;display:grid;place-items:center}
+.ibtn:hover{background:var(--surface-2);color:#fff}.ibtn.on{background:rgba(91,143,232,.18);border-color:rgba(91,143,232,.55);color:#fff}
+.ibtn.none{font-size:11px;font-weight:600}
+.iempty{grid-column:1/-1;padding:16px;text-align:center;color:var(--t3);font-size:13px}
+
+/* palettes */
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:7px}
+.swatch{position:relative;aspect-ratio:1;border-radius:11px;border:1px solid rgba(255,255,255,.1);cursor:pointer;padding:0;overflow:hidden}
+.swatch::after{content:"";position:absolute;right:5px;bottom:5px;width:7px;height:7px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 1.5px rgba(0,0,0,.35)}
+.swatch:hover{transform:scale(1.06)}.swatch.on{outline:2px solid var(--accent);outline-offset:2px}
+.swatch.custom{display:grid;place-items:center;color:var(--t2);background:conic-gradient(from 90deg,#e0707a,#d8a44b,#5fb894,#5b8fe8,#a77be0,#e0707a);font-size:13px}
+.swatch.custom::after{display:none}.swatch.custom i{background:rgba(22,28,35,.8);border-radius:50%;width:22px;height:22px;display:grid;place-items:center}
+.palname{margin-top:8px;font-size:12.5px;color:var(--t3)}.palname b{color:var(--t2);font-weight:600}
+.colors{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.cpick{display:flex;align-items:center;gap:8px;height:38px;padding:0 10px 0 6px;border-radius:11px;border:1px solid var(--hair);background:var(--inset);font-size:12.5px;color:var(--t2)}
+.cpick input[type=color]{width:28px;height:26px;border:0;padding:0;background:none;cursor:pointer;border-radius:7px}
+.cpick input[type=color]::-webkit-color-swatch-wrapper{padding:0}.cpick input[type=color]::-webkit-color-swatch{border:1px solid rgba(255,255,255,.2);border-radius:7px}
+.cpick button{border:0;background:none;color:var(--t3);cursor:pointer;font-size:12px;padding:0 2px}.cpick button:hover{color:#fff}
+
+/* patterns */
+.ptiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;max-height:300px;overflow:auto;padding-right:4px}
+.ptile{padding:0;border:1px solid var(--hair);background:var(--inset);border-radius:12px;cursor:pointer;overflow:hidden;text-align:left;color:var(--t2)}
+.ptile canvas{display:block;width:100%;height:40px}
+.ptile span{display:block;padding:6px 9px 7px;font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptile:hover{border-color:var(--hair-2);color:#fff}.ptile.on{border-color:rgba(91,143,232,.7);box-shadow:0 0 0 2px rgba(91,143,232,.25);color:#fff}
+.pgh{grid-column:1/-1;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);padding:4px 2px 0}
+
+/* library */
+.lib{margin-top:18px}.lh{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}.lh h2{margin:0;font-size:20px;letter-spacing:-.01em}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:14px}
+.litem{border:1px solid var(--hair);border-radius:14px;background:var(--inset);padding:10px;display:flex;flex-direction:column;gap:8px}
+.litem img{width:100%;display:block;border-radius:8px;background:#0d1117;cursor:pointer;max-height:120px;object-fit:contain}
+.litem .lr{display:flex;align-items:center;gap:6px}.litem .ln{flex:1;min-width:0;font-size:12.5px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.litem button{border:1px solid var(--hair);background:transparent;color:var(--t3);height:30px;padding:0 9px;border-radius:9px;cursor:pointer;font-size:12px}.litem button:hover{background:var(--surface-3);color:#fff}
+.empty-l{padding:26px 8px;text-align:center;color:var(--t3);font-size:14px}
+.how{margin-top:18px}.how h2{margin:0 0 6px;font-size:17px}.how p,.how li{color:var(--t2);font-size:14px}.how ul{margin:6px 0 0;padding-left:20px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#30404f;border:1px solid var(--hair-2);padding:10px 16px;border-radius:12px;font-size:13.5px;box-shadow:var(--shadow);transition:.2s;z-index:90}#toast.show{opacity:1;transform:translate(-50%,0)}
+footer{margin-top:30px;padding:22px 16px 30px;border-top:1px solid var(--hair);color:var(--t3);font-size:12.5px;text-align:center}
+#fa-probe{position:absolute;left:-9999px;top:0;visibility:hidden}
+@media(max-width:560px){.acts .sep{display:none}.stage-card .acts .btn{flex:1 1 auto}}
+</style>
+</head>
+<body>
+<header class="hdr-wrap"><div class="hdr">
+  <span data-aperture-menu></span>
+  <nav data-aperture-crumbs class="crumbs"></nav>
+  <a class="home" href="../" data-aperture-back><i class="fa-solid fa-arrow-left"></i><span>Back</span></a>
+</div></header>
+
+<main>
+  <div class="head">
+    <h1>Banner Maker</h1>
+    <p>Make clean header banners, disclaimers and license badges for mod pages, READMEs, docs and class sites. Start from a preset or from scratch, then download a sharp PNG.</p>
+    <div class="badges"><span><i class="fa-solid fa-wand-magic-sparkles"></i> 70+ presets</span><span><i class="fa-solid fa-palette"></i> 40 palettes &amp; 28 patterns</span><span><i class="fa-solid fa-lock"></i> Runs in your browser</span></div>
+  </div>
+
+  <!-- ─── PREVIEW ─── -->
+  <section class="card stage-card" aria-label="Preview">
+    <div class="stage-top">
+      <div class="seg" id="bgmode" role="group" aria-label="Preview background">
+        <button data-v="dark" class="on"><i class="fa-solid fa-moon"></i> Dark page</button>
+        <button data-v="light"><i class="fa-solid fa-sun"></i> Light page</button>
+        <button data-v="check"><i class="fa-solid fa-chess-board"></i> Transparent</button>
+      </div>
+      <span class="dims" id="dims"></span>
+    </div>
+    <div class="stage dark" id="stage"><canvas id="cv" aria-label="Banner preview" role="img"></canvas></div>
+    <div class="acts">
+      <button class="btn pri" id="dl" type="button"><i class="fa-solid fa-download"></i> Download PNG</button>
+      <div class="seg" id="scale" role="group" aria-label="Export sharpness" title="Export sharpness">
+        <button data-v="1">1×</button><button data-v="2" class="on">2×</button><button data-v="3">3×</button>
+      </div>
+      <button class="btn" id="copy" type="button"><i class="fa-regular fa-copy"></i> Copy image</button>
+      <button class="btn" id="save" type="button"><i class="fa-regular fa-bookmark"></i> Save</button>
+      <span class="sep"></span>
+      <button class="btn" id="link" type="button" title="Copy a link that opens this exact design"><i class="fa-solid fa-link"></i> Share link</button>
+      <button class="btn" id="shuffle" type="button" title="Random colors and pattern, same text"><i class="fa-solid fa-shuffle"></i> Surprise me</button>
+      <button class="btn" id="reset" type="button"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+    </div>
+  </section>
+
+  <div class="grid">
+    <!-- ─── CONTENT ─── -->
+    <section class="card" aria-label="Content">
+      <div class="sub">Start from a preset</div>
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+        <div class="seg" id="pcats" role="tablist" aria-label="Preset type"></div>
+        <label class="sw" title="Off: presets only change the words and icon, so your colors stay."><input type="checkbox" id="pstyle"> Use preset colors</label>
+      </div>
+      <div class="pgrid" id="presets"></div>
+
+      <div class="sub">Text</div>
+      <div class="f">
+        <div class="full"><label class="lbl" for="t-main">Main text</label><input class="inp" id="t-main" autocomplete="off" maxlength="120"></div>
+        <div class="full"><label class="lbl" for="t-sub">Subtitle / explanation <small>(optional, leave blank for a single line)</small></label><input class="inp" id="t-sub" autocomplete="off" maxlength="200" placeholder="Leave blank for a standard single-line banner…"></div>
+        <div>
+          <label class="lbl" for="fsize">Text size</label>
+          <div class="rng"><input type="range" id="fsize" min="10" max="160" step="1"><output id="fsize-o"></output></div>
+        </div>
+        <div>
+          <label class="lbl" for="track">Letter spacing</label>
+          <div class="rng"><input type="range" id="track" min="-4" max="40" step="1"><output id="track-o"></output></div>
+        </div>
+        <div class="full" style="display:flex;gap:18px;flex-wrap:wrap">
+          <label class="sw"><input type="checkbox" id="caps"> ALL CAPS</label>
+          <label class="sw" title="Shrinks the text if it would run past the edges"><input type="checkbox" id="fit"> Shrink to fit</label>
+        </div>
+      </div>
+
+      <div class="sub">Icon</div>
+      <div class="row">
+        <div style="flex:1 1 180px"><input class="inp" id="i-q" placeholder="Search icons… (e.g. shield, discord, bug)" autocomplete="off" aria-label="Search icons"></div>
+      </div>
+      <div class="chips" id="icats" style="margin-top:10px"></div>
+      <div class="igrid" id="icons" role="listbox" aria-label="Icons"></div>
+      <div class="f" style="margin-top:14px">
+        <div><span class="lbl">Placement</span><div class="seg full" id="iplace"><button data-v="left">Left</button><button data-v="right">Right</button><button data-v="both">Both</button><button data-v="above">Above</button></div></div>
+        <div><span class="lbl">Style</span><div class="seg full" id="istyle"><button data-v="plain">Plain</button><button data-v="chip">Tile</button><button data-v="ring">Ring</button></div></div>
+        <div class="full"><span class="lbl">Icon color</span><div class="seg" id="icolor"><button data-v="text">Same as text</button><button data-v="accent">Accent</button></div></div>
+      </div>
+    </section>
+
+    <!-- ─── STYLE ─── -->
+    <section class="card" aria-label="Style">
+      <div class="sub">Size</div>
+      <div class="row">
+        <div style="flex:2 1 200px"><label class="lbl" for="size">Size preset</label><select class="inp" id="size"></select></div>
+        <div style="flex:1 1 80px"><label class="lbl" for="w">Width</label><input class="inp" id="w" type="number" min="120" max="2400" inputmode="numeric"></div>
+        <div style="flex:1 1 80px"><label class="lbl" for="h">Height</label><input class="inp" id="h" type="number" min="30" max="1200" inputmode="numeric"></div>
+      </div>
+
+      <div class="sub">Color palette</div>
+      <div class="pal" id="pal"></div>
+      <div class="palname" id="palname"></div>
+      <div class="colors" id="customs">
+        <label class="cpick" id="cp1"><input type="color" id="c1"> Top</label>
+        <label class="cpick" id="cp2"><input type="color" id="c2"> Bottom</label>
+        <label class="cpick"><input type="color" id="ca"> Accent <button type="button" id="ca-auto" title="Use the palette's accent">auto</button></label>
+      </div>
+      <div style="margin-top:12px"><span class="lbl">Gradient</span><div class="seg" id="grad"><button data-v="v">Top → bottom</button><button data-v="h">Left → right</button><button data-v="d">Diagonal</button><button data-v="r">Glow</button><button data-v="flat">Flat</button></div></div>
+
+      <div class="sub">Pattern overlay</div>
+      <div class="ptiles" id="pats"></div>
+      <div class="f" style="margin-top:14px">
+        <div><label class="lbl" for="pk">Pattern strength</label><div class="rng"><input type="range" id="pk" min="0" max="300" step="5"><output id="pk-o"></output></div></div>
+        <div><label class="lbl" for="pfade">Pattern fade</label><select class="inp" id="pfade"><option value="none">No fade</option><option value="center">Clear behind text</option><option value="left">Fade to the left</option><option value="right">Fade to the right</option><option value="edges">Edges only</option></select></div>
+        <div class="full"><button class="btn sm" id="reseed" type="button"><i class="fa-solid fa-dice"></i> New random layout</button> <span class="hint" style="margin-left:6px">For patterns like Bokeh, Stars and Low poly.</span></div>
+      </div>
+
+      <div class="sub">Shape &amp; layout</div>
+      <div class="f">
+        <div><span class="lbl">Align</span><div class="seg full" id="align"><button data-v="center">Center</button><button data-v="left">Left</button></div></div>
+        <div><span class="lbl">Accent bar</span><div class="seg full" id="stripe"><button data-v="none">None</button><button data-v="left">Left</button><button data-v="top">Top</button><button data-v="bottom">Bottom</button></div></div>
+        <div><span class="lbl">Border</span><div class="seg full" id="border"><button data-v="glass">Glass</button><button data-v="accent">Accent</button><button data-v="double">Double</button><button data-v="none">None</button></div></div>
+        <div><label class="lbl" for="radius">Corner radius</label><div class="rng"><input type="range" id="radius" min="0" max="60" step="1"><output id="radius-o"></output></div></div>
+      </div>
+
+      <div class="sub">Type &amp; effects</div>
+      <div class="f">
+        <div><label class="lbl" for="font">Font</label><select class="inp" id="font"></select></div>
+        <div><span class="lbl">Weight</span><div class="seg full" id="weight"><button data-v="m">Medium</button><button data-v="b">Bold</button><button data-v="k">Black</button></div></div>
+        <div class="full"><span class="lbl">Text color</span><div class="seg" id="tfill"><button data-v="auto">Auto</button><button data-v="accent">Accent</button><button data-v="fade">Fade to accent</button><button data-v="metal">Chrome</button></div></div>
+        <div class="full"><span class="lbl">Effects</span><div class="chips" id="fx"></div></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ─── LIBRARY ─── -->
+  <section class="card lib" aria-label="Saved banners">
+    <div class="lh"><h2>My banners</h2>
+      <div class="acts"><button class="btn sm" id="l-all" type="button"><i class="fa-solid fa-download"></i> Download all</button><button class="btn sm" id="l-clear" type="button"><i class="fa-regular fa-trash-can"></i> Clear</button></div>
+    </div>
+    <div id="lib"></div>
+  </section>
+
+  <section class="card how">
+    <h2>How it works</h2>
+    <p>Your banner is drawn right here in the browser and nothing is uploaded. Saved banners stay in this browser only.</p>
+    <ul>
+      <li><b>Sharpness.</b> 2× is right for most pages: it stays crisp on phones and high-resolution screens while showing at the size you picked. Use 3× for very large displays.</li>
+      <li><b>Make a matching set.</b> Pick your colors and pattern once, then click through the presets: with <i>Use preset colors</i> off, only the words and icon change, so every section header matches.</li>
+      <li><b>Share link</b> copies a link that opens this exact design, so a teammate can make the next one.</li>
+      <li><b>Corners are transparent</b>, so the banner sits cleanly on any page color. Check with the <i>Light page</i> preview.</li>
+      <li>Icons are from Font Awesome Free (CC BY 4.0). Brand logos belong to their owners.</li>
+    </ul>
+  </section>
+</main>
+<div id="fa-probe" aria-hidden="true"></div>
+<div id="toast" role="status"></div>
+<footer>&copy; 2026 Faros Technologies Inc. All rights reserved. · <a href="../legal/privacy-policy" data-lg>Privacy</a> · <a href="../legal/terms-of-use" data-lg>Terms</a></footer>
+
+<script>
+/* ══════════════════════════════════════════════════════════════════
+   APERTURE — PAGE REGISTRY
+   The single list every page and the main page read from.
+
+   ADD a page    → put the .html file in its folder, then add one entry below.
+   REMOVE a page → delete the file and delete its entry.
+   Paths are relative to the site root (the folder that holds index.html).
+   ══════════════════════════════════════════════════════════════════ */
+window.APERTURE = {
+  "name": "Aperture",
+  "owner": "Faros Technologies Inc.",
+  "home": "./",
+  "groups": [
+    {
+      "id": "utility",
+      "title": "Utility",
+      "path": "utility/",
+      "blurb": "Day-to-day school tools"
+    },
+    {
+      "id": "messages",
+      "title": "Messages",
+      "path": "messages/",
+      "blurb": "Nickname-only chat and groups"
+    },
+    {
+      "id": "yearbook",
+      "title": "Yearbook",
+      "path": "yearbook/",
+      "blurb": "Student directory and schedules",
+      "hidden": true
+    },
+    {
+      "id": "games",
+      "title": "Games",
+      "path": "games/",
+      "blurb": "Open-source browser games",
+      "hidden": true
+    },
+    {
+      "id": "legal",
+      "title": "Legal",
+      "path": "legal/",
+      "blurb": "Privacy, terms and school information",
+      "hidden": true
+    }
+  ],
+  "pages": [
+    {
+      "id": "arcade",
+      "search": false,
+      "tags": [],
+      "title": "Arcade",
+      "group": "games",
+      "path": "games/arcade",
+      "icon": "fa-gamepad",
+      "blurb": "Open-source browser games.",
+      "keywords": ""
+    },
+    {
+      "id": "privacy-policy",
+      "search": false,
+      "tags": [],
+      "title": "Privacy Policy",
+      "group": "legal",
+      "path": "legal/privacy-policy",
+      "icon": "fa-user-shield",
+      "blurb": "How Aperture handles information.",
+      "keywords": ""
+    },
+    {
+      "id": "terms-of-use",
+      "search": false,
+      "tags": [],
+      "title": "Terms of Use",
+      "group": "legal",
+      "path": "legal/terms-of-use",
+      "icon": "fa-file-contract",
+      "blurb": "The rules for using Aperture.",
+      "keywords": ""
+    },
+    {
+      "id": "school-and-district",
+      "search": false,
+      "tags": [],
+      "title": "Schools & Districts",
+      "group": "legal",
+      "path": "legal/school-and-district",
+      "icon": "fa-school",
+      "blurb": "Information for schools and districts.",
+      "keywords": ""
+    },
+    {
+      "id": "class-bell",
+      "tags": ["Live countdown", "Lunch finder", "Lunch menu"],
+      "title": "Class Bell Countdown",
+      "group": "utility",
+      "path": "utility/class-bell-countdown",
+      "icon": "fa-bell",
+      "blurb": "Live bell schedule with passing periods, lunch blocks, delays and the lunch menu.",
+      "keywords": "schedule bell lunch period countdown delay menu cafeteria timer class time"
+    },
+    {
+      "id": "school-status",
+      "tags": ["Delay odds", "Hourly forecast", "ZIP lookup"],
+      "title": "School Status",
+      "group": "utility",
+      "path": "utility/is-school-closed",
+      "icon": "fa-cloud-sun-rain",
+      "blurb": "Weather-based estimate of 2-hour delay and closure risk, with an hourly commute forecast.",
+      "keywords": "weather snow day delay closure forecast prediction wind chill temperature zip commute"
+    },
+    {
+      "id": "citation",
+      "tags": ["MLA 9", "APA 7", "Chicago 17"],
+      "title": "Citation Generator",
+      "group": "utility",
+      "path": "utility/citation-generator",
+      "icon": "fa-quote-right",
+      "blurb": "Free MLA, APA and Chicago citations built from the official rules. No AI, and your list stays in your browser.",
+      "keywords": "citation cite bibliography works cited references mla apa chicago source reference essay paper research footnote in-text"
+    },
+    {
+      "id": "authorship-check",
+      "tags": ["Sentence highlights", "Essays & poems", "Runs in your browser"],
+      "title": "Authorship Check",
+      "group": "utility",
+      "path": "utility/authorship-check",
+      "icon": "fa-user-check",
+      "blurb": "Estimate how likely a student's writing is AI-generated, with sentence highlights and questions to ask the student. No AI, and nothing is uploaded.",
+      "keywords": "ai checker detector authorship plagiarism chatgpt essay poem humanizer teacher student writing cheating gptzero turnitin"
+    },
+    {
+      "id": "banner-maker",
+      "tags": ["70+ presets", "40 palettes", "PNG export"],
+      "title": "Banner Maker",
+      "group": "utility",
+      "path": "utility/banner-maker",
+      "icon": "fa-panorama",
+      "blurb": "Design header banners, disclaimers and license badges for mod pages, READMEs and docs, then download a sharp PNG.",
+      "keywords": "banner header badge image graphic generator maker mod readme github license disclaimer credits png section divider title logo cover design"
+    },
+    {
+      "id": "messages",
+      "tags": ["Nickname chat", "Groups", "Block & report"],
+      "title": "Messages",
+      "group": "messages",
+      "path": "messages/chat",
+      "icon": "fa-comments",
+      "blurb": "Chat by nickname, so you never share your real name. Start direct chats, make groups, block and report.",
+      "keywords": "messages chat message dm direct group nickname talk text friends"
+    },
+    {
+      "id": "directory",
+      "search": false,
+      "tags": ["Student search", "Staff & rooms", "My schedule"],
+      "title": "Student Directory",
+      "group": "yearbook",
+      "path": "yearbook/student-directory",
+      "icon": "fa-address-book",
+      "blurb": "Search schedules, find any teacher or room, and keep your own day on a live countdown.",
+      "keywords": "student directory teacher staff room extension lunch schedule compare homeroom period email locker find classmate calendar ics"
+    },
+    {
+      "id": "geography",
+      "tags": ["24 worksheets", "Print 2-up", "Answer keys"],
+      "title": "Geography Worksheets",
+      "group": "utility",
+      "path": "utility/geo-worksheet-creator",
+      "icon": "fa-earth-americas",
+      "blurb": "Pick worksheets, preview them live, then print two to a page or save a PDF with an answer key.",
+      "keywords": "geography worksheet print pdf teacher answer key social studies skill builders",
+      "topics": [
+        {
+          "id": 11,
+          "name": "Map Projections",
+          "diff": "easy",
+          "icon": "fa-globe"
+        },
+        {
+          "id": 12,
+          "name": "Continents & Oceans",
+          "diff": "easy",
+          "icon": "fa-earth-americas"
+        },
+        {
+          "id": 13,
+          "name": "Landforms & Water",
+          "diff": "easy",
+          "icon": "fa-water"
+        },
+        {
+          "id": 14,
+          "name": "Weather v Climate",
+          "diff": "easy",
+          "icon": "fa-cloud-sun"
+        },
+        {
+          "id": 15,
+          "name": "Natural Resources",
+          "diff": "easy",
+          "icon": "fa-tree"
+        },
+        {
+          "id": 16,
+          "name": "Push & Pull",
+          "diff": "easy",
+          "icon": "fa-person-walking-arrow-right"
+        },
+        {
+          "id": 17,
+          "name": "Urban vs Rural",
+          "diff": "easy",
+          "icon": "fa-city"
+        },
+        {
+          "id": 18,
+          "name": "Culture & Customs",
+          "diff": "easy",
+          "icon": "fa-masks-theater"
+        },
+        {
+          "id": 19,
+          "name": "Demographics",
+          "diff": "med",
+          "icon": "fa-users"
+        },
+        {
+          "id": 20,
+          "name": "Econ Systems",
+          "diff": "med",
+          "icon": "fa-money-bill-trend-up"
+        },
+        {
+          "id": 21,
+          "name": "Boundaries",
+          "diff": "med",
+          "icon": "fa-map-location-dot"
+        },
+        {
+          "id": 22,
+          "name": "Env. Challenges",
+          "diff": "med",
+          "icon": "fa-smog"
+        },
+        {
+          "id": 23,
+          "name": "River Basins",
+          "diff": "med",
+          "icon": "fa-water"
+        },
+        {
+          "id": 24,
+          "name": "Agriculture",
+          "diff": "med",
+          "icon": "fa-tractor"
+        },
+        {
+          "id": 25,
+          "name": "Global Trade",
+          "diff": "med",
+          "icon": "fa-handshake"
+        },
+        {
+          "id": 26,
+          "name": "Megacities",
+          "diff": "med",
+          "icon": "fa-building-columns"
+        },
+        {
+          "id": 27,
+          "name": "Plate Tectonics",
+          "diff": "hard",
+          "icon": "fa-layer-group"
+        },
+        {
+          "id": 28,
+          "name": "GIS & Geodesy",
+          "diff": "hard",
+          "icon": "fa-satellite"
+        },
+        {
+          "id": 29,
+          "name": "Chokepoints",
+          "diff": "hard",
+          "icon": "fa-anchor"
+        },
+        {
+          "id": 30,
+          "name": "Microstates",
+          "diff": "hard",
+          "icon": "fa-landmark"
+        },
+        {
+          "id": 31,
+          "name": "African Rift",
+          "diff": "hard",
+          "icon": "fa-mountain"
+        },
+        {
+          "id": 32,
+          "name": "Asian Archipelagos",
+          "diff": "hard",
+          "icon": "fa-compass"
+        },
+        {
+          "id": 33,
+          "name": "Middle East Water",
+          "diff": "hard",
+          "icon": "fa-sun"
+        },
+        {
+          "id": 34,
+          "name": "Polar Geography",
+          "diff": "hard",
+          "icon": "fa-snowflake"
+        }
+      ]
+    }
+  ]
+};
+
+</script>
+<script>
+/* ══════════════════════════════════════════════════════════════════
+   APERTURE — FILE NAVIGATION
+   Every link is built from file paths, relative to the site root:
+     • going DOWN adds a part   →  utility/geography.html
+     • going UP removes a part  →  ../index.html  (or index.html#utility)
+   The root is found from where THIS file is loaded (assets/nav.js), so the
+   site works from any folder, any host, or straight from disk (file://).
+
+   Hooks a page can use (all optional):
+     <a data-aperture-back>        Back button → goes up to the main page
+     <span data-aperture-menu>     "Pages" dropdown listing every registered page
+     <nav data-aperture-crumbs>    Breadcrumb: Aperture › Utility › This page
+   ══════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  var cfg = window.APERTURE;
+  var script = document.currentScript;
+  if (!cfg || !script) return;
+
+  var ROOT = new URL(document.documentElement.getAttribute('data-root') || './', location.href);                       // …/assets/nav.js → site root
+  // Links are written without ".html" (cleaner URLs). Opening straight from disk (file://) still needs the extension.
+  var NOEXT = location.protocol !== 'file:';
+  var url = function (p) {
+    var m = String(p).match(/^([^#?]*)(.*)$/), base = m[1], tail = m[2];
+    if (base && !/\/$/.test(base) && !/\.[a-z0-9]+$/i.test(base) && !NOEXT) base += '.html';
+    if (NOEXT) base = base.replace(/\/?index\.html$/, '/').replace(/\.html$/, '');
+    return new URL(base + tail, ROOT).href;
+  };
+  var clean = function (p) { return p.replace(/index\.html$/, '').replace(/\.html$/, '').replace(/\/+$/, ''); };
+  var target = '_self';
+  try { if (window.top !== window.self) target = '_top'; } catch (e) { target = '_top'; }
+
+  function groupOf(id) { return cfg.groups.filter(function (g) { return g.id === id; })[0]; }
+
+  function current() {
+    var here = clean(decodeURIComponent(location.pathname));
+    for (var i = 0; i < cfg.pages.length; i++) {
+      var p = clean(cfg.pages[i].path);
+      if (here === p || here.slice(-(p.length + 1)) === '/' + p) return cfg.pages[i];
+    }
+    var leaf = here.split('/').pop();   // fallback: host rewrote the folder part
+    for (var j = 0; j < cfg.pages.length; j++) { if (clean(cfg.pages[j].path).split('/').pop() === leaf) return cfg.pages[j]; }
+    return null;
+  }
+  var page = current();
+
+  // "up one part": from a page → its folder on the main page; from the main page → itself
+  function upHref() {
+    var pg = page && groupOf(page.group);
+    if (page && pg && !pg.hidden) return url(cfg.home) + '#' + page.group;
+    return url(cfg.home);
+  }
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  /* ── styles (self-contained so every page looks the same) ── */
+  var css = '' +
+  '.ap-btn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:transparent;color:#b4c0cf;font:500 13px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}' +
+  '.ap-btn:hover,.ap-btn[aria-expanded="true"]{background:#283340;color:#fff}' +
+  '.ap-btn svg{width:14px;height:14px;opacity:.8}' +
+  '.ap-menu{position:relative;display:inline-block}' +
+  '.ap-pop{position:absolute;z-index:80;top:calc(100% + 12px);left:0;width:340px;max-width:calc(100vw - 24px);padding:8px;border-radius:18px;background:#212a34;border:1px solid rgba(255,255,255,.12);box-shadow:0 24px 56px -20px rgba(2,5,9,.8),0 2px 6px rgba(2,5,9,.3);font-family:Inter,system-ui,sans-serif;animation:apIn .16s cubic-bezier(.2,.7,.2,1)}' +
+  '.ap-pop[hidden]{display:none}' +
+  '@keyframes apIn{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}' +
+  '.ap-group{padding:10px 10px 4px;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#8795a8}' +
+  '.ap-item{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:12px;color:#b4c0cf;text-decoration:none}' +
+  '.ap-item:hover,.ap-item:focus-visible{background:#30404f;color:#fff;outline:none}' +
+  '.ap-item.is-here{background:rgba(91,143,232,.14)}' +
+  '.ap-ico{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:10px;background:#1a2129;color:#8fb3f5;font-size:13px}' +
+  '.ap-item.is-here .ap-ico{background:#5b8fe8;color:#0e1620}' +
+  '.ap-txt{min-width:0;flex:1}.ap-ttl{font-size:13.5px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+  '.ap-path{font-size:11.5px;color:#8795a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+  '.ap-here{font-size:11px;font-weight:600;color:#8fb3f5}' +
+  '.ap-crumbs{display:flex;align-items:center;gap:2px;font:500 13px Inter,system-ui,sans-serif;color:#8795a8;min-width:0}' +
+  '.ap-crumbs a{color:#b4c0cf;text-decoration:none;padding:5px 8px;border-radius:9px}.ap-crumbs a:hover{background:#283340;color:#fff}' +
+  '.ap-crumbs b{color:#fff;font-weight:600;padding:5px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+  '.ap-crumbs i{font-style:normal;opacity:.5}' +
+  '@media (max-width:640px){.ap-pop{position:fixed;left:12px;right:12px;top:80px;width:auto}}' +
+  /* ── shared mobile polish (all pages) ── */
+  'html{-webkit-text-size-adjust:100%;text-size-adjust:100%}' +
+  'a,button,select,summary,label,[role=button]{-webkit-tap-highlight-color:rgba(91,143,232,.18);touch-action:manipulation}' +
+  'body{padding-bottom:env(safe-area-inset-bottom)}' +
+  '@media (max-width:640px){html,body{max-width:100%;overflow-x:clip}input,select,textarea{font-size:max(16px,1em)}}' +
+  '@media (pointer:coarse){' +
+    '.ap-btn,.ap-item{min-height:44px}' +
+    'a[data-lg]{display:inline-block;padding:11px 8px;margin:-6px -2px}' +
+    'button:not(.ibtn),select,[role=button],summary,a.btn,a.pill{min-height:40px}' +
+    'input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea{min-height:42px}' +
+    '.ap-crumbs a{padding:10px 8px}' +
+  '}';
+  /* ── liquid motion layer (shared by every page; mirrors the Messages design) ── */
+  css += [
+    ':root{--spring:cubic-bezier(.34,1.56,.64,1);--ease-out:cubic-bezier(.22,1,.36,1)}',
+    '@view-transition{navigation:auto}',
+    '::view-transition-old(root){animation:apVo .26s cubic-bezier(.5,0,.9,.4) both}',
+    '::view-transition-new(root){animation:apVi .55s var(--ease-out) both}',
+    '@keyframes apVo{to{opacity:0;transform:translateY(-10px) scale(.992);filter:blur(5px)}}',
+    '@keyframes apVi{from{opacity:0;transform:translateY(16px) scale(.992);filter:blur(5px)}}',
+    '@keyframes apRise{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}',
+    '@keyframes apPop{from{opacity:0;transform:translateY(12px) scale(.94)}to{opacity:1;transform:none}}',
+    '@keyframes apRip{to{transform:scale(1);opacity:0}}',
+    '@keyframes apDlg{from{opacity:0;transform:translateY(24px) scale(.92)}to{opacity:1;transform:none}}',
+    '@keyframes apDlgx{to{opacity:0;transform:translateY(10px) scale(.96)}}',
+    '@keyframes apBd{from{opacity:0}to{opacity:1}}',
+    '@keyframes apDrift1{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(9vw,7vh) scale(1.18)}66%{transform:translate(-6vw,12vh) scale(.92)}}',
+    '@keyframes apDrift2{0%,100%{transform:translate(0,0) scale(1)}40%{transform:translate(-10vw,-8vh) scale(1.12)}70%{transform:translate(5vw,-14vh) scale(.9)}}',
+    '@keyframes apDrift3{0%,100%{transform:translate(0,0) scale(.9)}50%{transform:translate(8vw,-10vh) scale(1.2)}}',
+    /* drifting colour behind everything */
+    '.ap-liquid{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;mix-blend-mode:screen}',
+    '.ap-liquid i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.2;will-change:transform}',
+    '.ap-liquid i:nth-child(1){width:46vmax;height:46vmax;left:-14vmax;top:-18vmax;background:#5b8fe8;animation:apDrift1 26s ease-in-out infinite}',
+    '.ap-liquid i:nth-child(2){width:38vmax;height:38vmax;right:-12vmax;bottom:-14vmax;background:#7b61ff;opacity:.16;animation:apDrift2 32s ease-in-out infinite}',
+    '.ap-liquid i:nth-child(3){width:26vmax;height:26vmax;left:38%;top:42%;background:#37c8b4;opacity:.09;animation:apDrift3 38s ease-in-out infinite}',
+    '@media(max-width:640px){.ap-liquid i{filter:blur(48px)}}',
+    /* page + list entrances */
+    'main>*,.wrap>*{animation:apRise .75s var(--ease-out) backwards}',
+    'main>*:nth-child(2),.wrap>*:nth-child(2){animation-delay:.07s}main>*:nth-child(3),.wrap>*:nth-child(3){animation-delay:.14s}main>*:nth-child(4),.wrap>*:nth-child(4){animation-delay:.21s}main>*:nth-child(n+5),.wrap>*:nth-child(n+5){animation-delay:.28s}',
+    '.gc,.tool,.dir-row,.prow,.tool-card{animation:apPop .55s var(--spring) backwards}',
+    '.gc:nth-child(2),.tool:nth-child(2),.dir-row:nth-child(2),.prow:nth-child(2){animation-delay:.04s}.gc:nth-child(3),.tool:nth-child(3),.dir-row:nth-child(3),.prow:nth-child(3){animation-delay:.08s}.gc:nth-child(4),.tool:nth-child(4),.dir-row:nth-child(4),.prow:nth-child(4){animation-delay:.12s}.gc:nth-child(n+5),.tool:nth-child(n+5),.dir-row:nth-child(n+5),.prow:nth-child(n+5){animation-delay:.16s}',
+    /* springy controls */
+    '.btn,.ibtn,.pill,.ap-btn,.home,.chip,.tabs button,.filter-tab,.link-btn,.st,.chips button,.gc,.tool,.dir-row,.prow{transition:transform .35s var(--spring),background-color .25s var(--ease-out),border-color .25s,color .2s,box-shadow .3s var(--ease-out),opacity .2s}',
+    '.btn,.pill,.ap-btn{position:relative;overflow:hidden}',
+    '.ap-rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.32);transform:scale(0);animation:apRip .6s var(--ease-out) forwards;pointer-events:none}',
+    '@media(hover:hover){.btn:not(:disabled):hover,.pill:hover,.ap-btn:hover,.home:hover{transform:translateY(-1px)}.gc:hover,.tool:hover,.prow:hover{transform:translateY(-3px);box-shadow:0 14px 30px -16px rgba(2,5,9,.85)}.dir-row:hover{transform:translateX(3px)}.btn.pri:not(:disabled):hover,.pill.is-primary:hover{box-shadow:0 8px 22px -8px rgba(91,143,232,.7)}}',
+    '.btn:not(:disabled):active,.ibtn:active,.pill:active,.ap-btn:active,.home:active,.chip:active,.filter-tab:active,.st:active{transform:scale(.94);transition-duration:.12s}.gc:active,.tool:active,.dir-row:active,.prow:active{transform:scale(.98);transition-duration:.12s}',
+    '.inp:focus,input:focus,select:focus,textarea:focus{transition:border-color .2s,box-shadow .35s var(--ease-out)}',
+    /* dialogs & toasts */
+    'dialog[open]{animation:apDlg .42s var(--spring)}dialog[open]::backdrop{animation:apBd .3s ease-out}dialog.ap-closing{animation:apDlgx .2s ease-in forwards}',
+    '.ap-pop{animation:apDlg .4s var(--spring)}',
+    '@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.ap-liquid{display:none}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}'
+  ].join('');
+
+  var reduce = function () { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; };
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  /* ── liquid motion: background blobs, ripple, animated dialog close ── */
+  if (!document.querySelector('.ap-liquid') && !document.documentElement.hasAttribute('data-no-liquid')) {
+    var lq = document.createElement('div'); lq.className = 'ap-liquid'; lq.setAttribute('aria-hidden', 'true'); lq.innerHTML = '<i></i><i></i><i></i>';
+    (document.body || document.documentElement).insertBefore(lq, (document.body || document.documentElement).firstChild);
+  }
+  document.addEventListener('pointerdown', function (e) {
+    var b = e.target.closest && e.target.closest('.btn,.pill,.ap-btn'); if (!b || b.disabled || reduce()) return;
+    if (b.classList.contains('rip-off')) return;
+    var r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2, i = document.createElement('i');
+    i.className = 'ap-rip'; i.style.cssText = 'width:' + d + 'px;height:' + d + 'px;left:' + (e.clientX - r.left - d / 2) + 'px;top:' + (e.clientY - r.top - d / 2) + 'px';
+    b.appendChild(i); setTimeout(function () { i.remove(); }, 650);
+  }, { passive: true });
+  if (window.HTMLDialogElement && !HTMLDialogElement.prototype.__apLiquid) {
+    var oc = HTMLDialogElement.prototype.close; HTMLDialogElement.prototype.__apLiquid = 1;
+    HTMLDialogElement.prototype.close = function (v) {
+      var d = this; if (!d.open || d.classList.contains('closing') || d.classList.contains('ap-closing') || reduce()) return oc.call(d, v);
+      d.classList.add('ap-closing'); setTimeout(function () { d.classList.remove('ap-closing'); oc.call(d, v); }, 190);
+    };
+  }
+
+
+  /* ── Back (up one part) ── */
+  document.querySelectorAll('[data-aperture-back]').forEach(function (a) {
+    a.setAttribute('href', upHref()); a.setAttribute('target', target);
+  });
+
+  /* ── Breadcrumbs: Aperture › Utility › Page  (each crumb is a path you can trim back to) ── */
+  document.querySelectorAll('[data-aperture-crumbs]').forEach(function (el) {
+    var h = '<a href="' + url(cfg.home) + '" target="' + target + '">' + esc(cfg.name) + '</a>';
+    if (page) {
+      var g = groupOf(page.group);
+      h += '<i>›</i><a href="' + url(cfg.home) + '#' + page.group + '" target="' + target + '">' + esc(g ? g.title : page.group) + '</a>';
+      h += '<i>›</i><b>' + esc(page.title) + '</b>';
+    }
+    el.className = (el.className ? el.className + ' ' : '') + 'ap-crumbs';
+    el.innerHTML = h;
+  });
+
+  /* ── Pages dropdown ── */
+  document.querySelectorAll('[data-aperture-menu]').forEach(function (mount) {
+    var grid = '<svg viewBox="0 0 16 16" fill="currentColor"><rect x="1.5" y="1.5" width="5.2" height="5.2" rx="1.4"/><rect x="9.3" y="1.5" width="5.2" height="5.2" rx="1.4"/><rect x="1.5" y="9.3" width="5.2" height="5.2" rx="1.4"/><rect x="9.3" y="9.3" width="5.2" height="5.2" rx="1.4"/></svg>';
+    var body = '<a class="ap-item' + (page ? '' : ' is-here') + '" href="' + url(cfg.home) + '" target="' + target + '"><span class="ap-ico"><i class="fa-solid fa-house"></i></span><span class="ap-txt"><div class="ap-ttl">' + esc(cfg.name) + ' home</div><div class="ap-path">' + esc(cfg.home) + '</div></span></a>';
+    cfg.groups.forEach(function (g) {
+      if (g.hidden && !(page && page.group === g.id)) return;
+      body += '<div class="ap-group">' + esc(g.title) + '</div>';
+      cfg.pages.filter(function (p) { return p.group === g.id; }).forEach(function (p) {
+        var here = page && page.id === p.id;
+        body += '<a class="ap-item' + (here ? ' is-here' : '') + '" href="' + url(p.path) + '" target="' + target + '"' + (here ? ' aria-current="page"' : '') + '>' +
+          '<span class="ap-ico"><i class="fa-solid ' + esc(p.icon) + '"></i></span>' +
+          '<span class="ap-txt"><div class="ap-ttl">' + esc(p.title) + '</div><div class="ap-path">' + esc(p.path) + '</div></span>' +
+          (here ? '<span class="ap-here">Here</span>' : '') + '</a>';
+      });
+    });
+    mount.className = (mount.className ? mount.className + ' ' : '') + 'ap-menu';
+    mount.innerHTML = '<button type="button" class="ap-btn" aria-haspopup="true" aria-expanded="false">' + grid + '<span>Pages</span></button><div class="ap-pop" hidden>' + body + '</div>';
+    var btn = mount.querySelector('button'), pop = mount.querySelector('.ap-pop');
+    function set(open) { pop.hidden = !open; btn.setAttribute('aria-expanded', open ? 'true' : 'false'); if (open) { var f = pop.querySelector('.is-here') || pop.querySelector('a'); f && f.focus({ preventScroll: true }); } }
+    btn.addEventListener('click', function () { set(pop.hidden); });
+    document.addEventListener('click', function (e) { if (!mount.contains(e.target)) set(false); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !pop.hidden) { set(false); btn.focus(); }
+      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !pop.hidden) {
+        e.preventDefault();
+        var items = [].slice.call(pop.querySelectorAll('a')), i = items.indexOf(document.activeElement);
+        items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
+      }
+    });
+  });
+
+  /* ── legal links: fix hrefs, and add them to the footer of every page ── */
+  var LEGAL = [['legal/privacy-policy', 'Privacy'], ['legal/terms-of-use', 'Terms'], ['legal/school-and-district', 'Schools & districts']];
+  function legalLinks() {
+    document.querySelectorAll('a[data-lg]').forEach(function (a) { a.setAttribute('href', url(a.getAttribute('href').replace(/^(\.\.\/)+/, ''))); });
+    var f = document.querySelector('footer');
+    if (!f || f.querySelector('[data-lg]') || document.documentElement.hasAttribute('data-no-legal')) return;
+    var d = document.createElement('div');
+    d.className = 'no-print';
+    d.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;margin-top:10px;font-size:12px';
+    d.innerHTML = LEGAL.map(function (l) { return '<a data-lg href="' + url(l[0]) + '" target="' + target + '" style="color:#8fb3f5;text-decoration:none">' + esc(l[1]) + '</a>'; }).join('');
+    (f.firstElementChild || f).appendChild(d);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', legalLinks); else legalLinks();
+
+  /* ── public helpers (used by the main page) ── */
+  window.Aperture = { config: cfg, root: ROOT.href, url: url, current: page, target: target, up: upHref };
+})();
+
+/* ── Basic inspect deterrent (keyboard shortcuts + context menu) ── */
+(function () {
+  var block = function (e) { e.preventDefault(); e.stopPropagation(); return false; };
+  document.addEventListener('keydown', function (e) {
+    var k = (e.key || '').toLowerCase(), c = e.ctrlKey || e.metaKey;
+    if (e.keyCode === 123 || k === 'f12' ||
+        (c && e.shiftKey && 'ijcknm'.indexOf(k) > -1 && k.length === 1) ||
+        (e.metaKey && e.altKey && 'iujc'.indexOf(k) > -1 && k.length === 1) ||
+        (c && !e.shiftKey && (k === 'u' || k === 's'))) return block(e);
+  }, true);
+  document.addEventListener('contextmenu', function (e) {
+    var t = e.target && e.target.tagName;
+    if (t === 'INPUT' || t === 'TEXTAREA' || t === 'CANVAS' || t === 'IMG') return;   // allow "Save image as…" on banners
+    return block(e);
+  }, true);
+})();
+
+</script>
+<script>
+(function () {
+'use strict';
+var $ = function (id) { return document.getElementById(id); };
+var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+
+/* ═══════════════════ DATA ═══════════════════ */
+
+/* [id, name, top, bottom, accent] — the first 26 are the original palettes */
+var PALETTES = [
+  ['obsidian', 'Obsidian', '#171717', '#000000', '#a3a3a3'], ['titanium', 'Titanium', '#383838', '#141414', '#cfd6df'],
+  ['abyss', 'Abyss', '#1a242f', '#070b0f', '#7fa6c9'], ['teal', 'Cyber Teal', '#0b454d', '#031417', '#2fd6c9'],
+  ['crimson', 'Crimson', '#4a0e16', '#140305', '#ff5a6e'], ['emerald', 'Emerald', '#0f3d20', '#031208', '#3ddc84'],
+  ['cobalt', 'Cobalt', '#102a43', '#061323', '#4ea1ff'], ['midnight', 'Midnight', '#0b1120', '#02040a', '#7c8cff'],
+  ['amethyst', 'Amethyst', '#301c3b', '#13081a', '#c084fc'], ['plum', 'Plum', '#4a154b', '#1c051d', '#f472d0'],
+  ['burgundy', 'Burgundy', '#4a1525', '#1a040b', '#ff7a9a'], ['copper', 'Copper', '#5c2e16', '#210d04', '#ff9a55'],
+  ['amber', 'Amber', '#593c08', '#241702', '#ffc23d'], ['gold', 'Gold', '#4d4111', '#1f1903', '#f5d76e'],
+  ['espresso', 'Espresso', '#2b1a10', '#120803', '#d9a77a'], ['rust', 'Rust', '#4f2017', '#1f0804', '#f2784b'],
+  ['forest', 'Forest', '#13331b', '#041408', '#7fd18b'], ['sage', 'Sage', '#1f2e22', '#09120a', '#a9c8a0'],
+  ['toxic', 'Toxic', '#293b11', '#0d1702', '#b6ff3b'], ['ocean', 'Ocean', '#093b45', '#02181d', '#38d3f0'],
+  ['cerulean', 'Cerulean', '#0d3652', '#031524', '#5cc2ff'], ['indigo', 'Indigo', '#1a1f4c', '#070921', '#8b93ff'],
+  ['slate', 'Slate', '#2d3748', '#111620', '#a0b4d0'], ['gunmetal', 'Gunmetal', '#242930', '#0a0d12', '#9fb3c8'],
+  ['void', 'Void', '#0a0a0a', '#000000', '#ffffff'], ['blood', 'Blood', '#360606', '#120000', '#ff3b3b'],
+  /* new */
+  ['aperture', 'Aperture', '#22344d', '#0e151d', '#5b8fe8'], ['synthwave', 'Synthwave', '#3a1250', '#0d0a2b', '#ff4fd8'],
+  ['sunset', 'Sunset', '#5a2238', '#1d0b1c', '#ff9f4a'], ['lava', 'Lava', '#5a1308', '#160403', '#ff6a1f'],
+  ['arctic', 'Arctic', '#1d3c4f', '#0a1720', '#bdefff'], ['mint', 'Mint', '#0f3f36', '#04140f', '#7cf3cf'],
+  ['rose', 'Rose Gold', '#4a2a2c', '#1a0e0f', '#f3b3a6'], ['royal', 'Royal', '#2a1a5e', '#0c0822', '#ffd34d'],
+  ['nebula', 'Nebula', '#26124a', '#060a1f', '#6ee7ff'], ['matrix', 'Matrix', '#06210d', '#000500', '#22ff66'],
+  ['paper', 'Paper (light)', '#f7f3ea', '#e4dccb', '#b5651d'], ['frost', 'Frost (light)', '#f1f6fb', '#d5e1ee', '#2f6fd6'],
+  ['meadow', 'Meadow (light)', '#eef8f1', '#cfe8d8', '#1f8a5b'], ['blush', 'Blush (light)', '#fdf0f2', '#f1d2d9', '#c2405a']
+];
+var PAL = {}; PALETTES.forEach(function (p) { PAL[p[0]] = p; });
+
+/* [value, label, group] — first 7 are the originals */
+var SIZES = [
+  ['650,80', 'Standard', 'Banners'], ['650,100', 'Standard Tall', 'Banners'], ['800,80', 'Wide', 'Banners'], ['800,100', 'Wide Tall', 'Banners'],
+  ['1000,90', 'Super Wide', 'Banners'], ['800,50', 'Slim Divider', 'Banners'], ['1000,200', 'Hero Header', 'Banners'],
+  ['500,60', 'Badge Wide', 'Badges'], ['400,60', 'Badge Small', 'Badges'], ['300,44', 'Pill', 'Badges'], ['220,36', 'Tiny Tag', 'Badges'],
+  ['1280,320', 'README Cover', 'Covers & cards'], ['1280,640', 'Social Card', 'Covers & cards'], ['640,360', 'Thumbnail', 'Covers & cards'], ['512,512', 'Square', 'Covers & cards']
+];
+
+/* [family, label, {m,b,k} weights, uppercase-friendly offset] */
+var FONTS = [
+  ['Inter', 'Inter (default)', { m: 600, b: 800, k: 900 }], ['Space Grotesk', 'Space Grotesk', { m: 500, b: 700, k: 700 }],
+  ['Montserrat', 'Montserrat', { m: 500, b: 700, k: 900 }], ['Oswald', 'Oswald (condensed)', { m: 500, b: 700, k: 700 }],
+  ['Bebas Neue', 'Bebas Neue (poster)', { m: 400, b: 400, k: 400 }], ['Rajdhani', 'Rajdhani (tech)', { m: 600, b: 700, k: 700 }],
+  ['Orbitron', 'Orbitron (sci-fi)', { m: 600, b: 900, k: 900 }], ['Russo One', 'Russo One (gaming)', { m: 400, b: 400, k: 400 }],
+  ['JetBrains Mono', 'JetBrains Mono (code)', { m: 500, b: 800, k: 800 }], ['Playfair Display', 'Playfair Display (serif)', { m: 600, b: 900, k: 900 }],
+  ['Cinzel', 'Cinzel (fantasy)', { m: 600, b: 900, k: 900 }]
+];
+var FONT = {}; FONTS.forEach(function (f) { FONT[f[0]] = f; });
+
+/* Icons: 's' solid, 'b' brands, 'r' regular. [name, label, style, category] */
+var ICONS = [];
+function addIcons(cat, style, list) { list.split(',').forEach(function (e) { var p = e.trim().split(':'); if (p[0]) ICONS.push([p[0], p[1] || p[0].replace(/-/g, ' '), style, cat]); }); }
+addIcons('General', 's', 'star,heart,thumbs-up,circle-info:info,triangle-exclamation:warning,circle-exclamation:alert,circle-check:checkmark,circle-xmark:cross,circle-question:question,ban,floppy-disk:save,book,book-open,bookmark,flag,bell,globe,users,user,user-pen:user edit,user-group,crown,gem,trophy,medal,award,lightbulb,magnifying-glass:search,eye,eye-slash,comment,comments,envelope,calendar,clock,hourglass-half:hourglass,list-check:checklist,clipboard-list:clipboard,thumbtack:pin,location-dot:location,house,hand,hand-holding-heart:donate,face-smile:smile,wand-magic-sparkles:magic,certificate:badge,circle-play:play,circle-arrow-right:arrow');
+addIcons('Tech', 's', 'gear,gears:settings,code,code-branch:branch,code-fork:fork,code-merge:merge,code-pull-request:pull request,code-commit:commit,file-code,file-zipper:zip,terminal,bug,bug-slash:no bugs,microchip,memory,database,server,cloud,cloud-arrow-down:cloud download,download,upload,link,plug,cube,cubes,layer-group:layers,sliders,screwdriver-wrench:tools,rotate:update,arrows-rotate:sync,robot,laptop-code,desktop,mobile-screen:mobile,keyboard,hard-drive,network-wired:network,wifi,folder-open:folder,box-archive:archive,tag,tags,signal,battery-full:battery,shield-virus:antivirus,language,keyboard');
+addIcons('Gaming', 's', 'gamepad,puzzle-piece:mod,wrench,hammer,toolbox,paintbrush,palette,rocket,bolt:lightning,fire,skull,skull-crossbones:danger,radiation,biohazard,box,box-open,dice,dice-d20:d20,dice-d6:d6,chess,chess-knight:knight,chess-rook:rook,dragon,ghost,hat-wizard:wizard,wand-sparkles:wand,khanda,shield,crosshairs,bomb,burst:explosion,heart-pulse:health,flask:potion,vial,scroll,coins,sack-dollar:loot,map,map-location-dot:map pin,compass,mountain,tree,leaf,seedling,sun,moon,snowflake,water,car,plane,ship,truck,dungeon,person-running:runner,hand-fist:fist,mask,headset,trophy,flag-checkered:finish,meteor,user-astronaut:astronaut,spaghetti-monster-flying:monster,feather,paw,fish,horse,crow,spider,bug');
+addIcons('Media', 's', 'image,images,camera,video,film,music,headphones,microphone,volume-high:sound,palette,pen-nib:design,pen,pencil,font,align-left:text,newspaper:news,bullhorn:announcement,podcast,photo-film:media');
+addIcons('Legal', 's', 'copyright,registered,trademark,scale-balanced:scales,shield-halved:shield half,lock,lock-open:unlocked,unlock,key,file-contract:contract,file-signature:signature,stamp,handshake,gavel,user-shield,user-lock,file-shield,circle-half-stroke:half,hand-holding-dollar:paid,store,receipt');
+addIcons('Brands', 'b', 'creative-commons:cc,creative-commons-by:cc by,creative-commons-nc:cc non-commercial,creative-commons-sa:cc share alike,creative-commons-nd:cc no derivatives,creative-commons-zero:cc0,creative-commons-pd:public domain,osi:open source,github,gitlab,git-alt:git,discord,youtube,twitch,patreon,paypal,steam,itch-io:itch,reddit,x-twitter:x,twitter,mastodon,instagram,tiktok,telegram,facebook,kickstarter,windows,apple,linux,android,playstation,xbox,python,js,java,rust,unity,docker,npm,node-js:node,react,html5,css3-alt:css,markdown,wikipedia-w:wikipedia,google-drive,dropbox,figma,spotify,soundcloud,bandcamp,gitkraken,golang:go,php,php,swift');
+(function dedupe() { var seen = {}; ICONS = ICONS.filter(function (i) { var k = i[2] + i[0]; if (seen[k]) return false; seen[k] = 1; return true; }); })();
+var ICON_CATS = ['All', 'General', 'Tech', 'Gaming', 'Media', 'Legal', 'Brands'];
+/* the original page's icon keys (Font Awesome 5 names) still load in old share links */
+var ICON_ALIAS = { 'info-circle': 'circle-info', 'exclamation-triangle': 'triangle-exclamation', 'check-circle': 'circle-check', 'save': 'floppy-disk', 'user-edit': 'user-pen', 'cog': 'gear', 'cogs': 'gears', 'paint-brush': 'paintbrush', 'balance-scale': 'scale-balanced' };
+
+/* Presets: [label, main, sub, icon, size, palette, pattern]. Empty fields keep the current value. */
+var PRESETS = {
+  sections: { name: 'Sections', icon: 'fa-heading', list: [
+    ['Key Features', 'KEY FEATURES & FIXES', '', 'star'], ['About', 'ABOUT THIS MOD', '', 'circle-info'],
+    ['Installation', 'INSTALLATION', 'Unzip into your mods folder and enable it in the launcher.', 'download'], ['Requirements', 'REQUIREMENTS', '', 'list-check'],
+    ['Compatibility', 'COMPATIBILITY', '', 'puzzle-piece'], ['Load Order', 'LOAD ORDER', '', 'layer-group'],
+    ['Configuration', 'CONFIGURATION', '', 'sliders'], ['Screenshots', 'SCREENSHOTS', '', 'images'],
+    ['Changelog', 'CHANGELOG', '', 'clock-rotate-left'], ['Patch Notes', 'PATCH NOTES', '', 'clipboard-list'],
+    ['Known Issues', 'KNOWN ISSUES', '', 'bug'], ['Roadmap', 'ROADMAP', 'What is coming next.', 'map-location-dot'],
+    ['FAQ', 'FREQUENTLY ASKED QUESTIONS', '', 'circle-question'], ['Uninstall', 'UNINSTALLING', '', 'trash-can'],
+    ['Translations', 'TRANSLATIONS', '', 'language'], ['Permissions', 'PERMISSIONS', '', 'key'],
+    ['Credits', 'CREDITS & THANKS', '', 'heart'], ['Support', 'SUPPORT & FEEDBACK', '', 'comments'],
+    ['Downloads', 'DOWNLOADS', '', 'cloud-arrow-down'], ['Showcase', 'SHOWCASE', '', 'video'],
+    ['Getting Started', 'GETTING STARTED', '', 'rocket'], ['Documentation', 'DOCUMENTATION', '', 'book-open'],
+    ['Contributing', 'CONTRIBUTING', 'Pull requests are welcome.', 'code-pull-request'], ['Community', 'JOIN THE COMMUNITY', '', 'discord']
+  ] },
+  disclaimers: { name: 'Disclaimers', icon: 'fa-triangle-exclamation', list: [
+    /* the six original disclaimer presets */
+    ['Not My Content', 'NOT MY ORIGINAL CONTENT', 'This is a continuation/patch. All original credits belong to the author.', 'triangle-exclamation', '800,80', 'titanium', 'grid'],
+    ['Forked Mod', 'FORKED PROJECT', 'Modified and maintained under open-source permissions.', 'code-fork', '800,80', 'titanium', 'grid'],
+    ['Asset Credits', 'ASSET CREDITS', 'All textures and sounds belong to their respective creators.', 'paintbrush', '800,80', 'titanium', 'grid'],
+    ['Dependency Warning', 'DEPENDENCY REQUIRED', 'This mod requires Far Utils to function correctly.', 'link', '800,80', 'titanium', 'grid'],
+    ['Safe Mid-Game', 'SAFE TO ADD MID-GAME', 'This mod is completely safe to install into an ongoing playthrough.', 'floppy-disk', '800,80', 'titanium', 'grid'],
+    ['Rate & Star', 'RATE & FAVORITE', 'If you enjoy this mod, please leave a thumbs up and star the repo!', 'thumbs-up', '800,80', 'titanium', 'grid'],
+    /* new */
+    ['Not Safe Mid-Game', 'NEW GAME REQUIRED', 'Start a fresh save. Adding this to an existing playthrough may break it.', 'circle-exclamation', '800,80', 'crimson', 'scanlines'],
+    ['Back Up Saves', 'BACK UP YOUR SAVES', 'Always make a copy of your save files before installing or updating.', 'hard-drive', '800,80', 'amber', 'stripes'],
+    ['Use At Own Risk', 'USE AT YOUR OWN RISK', 'Provided as-is, with no warranty of any kind.', 'skull-crossbones', '800,80', 'blood', 'hazard'],
+    ['Work In Progress', 'WORK IN PROGRESS', 'Expect bugs, missing features and breaking changes.', 'person-digging', '800,80', 'amber', 'hazard'],
+    ['Beta Build', 'BETA BUILD', 'Thanks for testing! Please report anything that feels off.', 'flask', '800,80', 'amethyst', 'hex'],
+    ['Discontinued', 'NO LONGER MAINTAINED', 'This project is archived. Forks are welcome.', 'box-archive', '800,80', 'slate', 'crosshatch'],
+    ['Incompatible', 'NOT COMPATIBLE', 'Does not work with mods that change the same files.', 'ban', '800,80', 'crimson', 'grid'],
+    ['Report Bugs', 'FOUND A BUG?', 'Open an issue with your load order and a log file.', 'bug', '800,80', 'cobalt', 'circuit'],
+    ['Translation', 'UNOFFICIAL TRANSLATION', 'Translated with permission. Original text belongs to its author.', 'language', '800,80', 'teal', 'dots'],
+    ['Fan Made', 'FAN-MADE PROJECT', 'Not affiliated with or endorsed by the original developers.', 'circle-info', '800,80', 'abyss', 'wave'],
+    ['No Reuploads', 'PLEASE DO NOT REUPLOAD', 'Link to this page instead of mirroring the files.', 'cloud-arrow-up', '800,80', 'burgundy', 'crosses'],
+    ['Spoilers', 'SPOILER WARNING', 'The content below reveals story details.', 'eye-slash', '800,80', 'midnight', 'stars'],
+    ['Educational', 'FOR EDUCATIONAL USE', 'Made for a class project. Sources are listed below.', 'graduation-cap', '800,80', 'aperture', 'grid']
+  ] },
+  legal: { name: 'Legal', icon: 'fa-scale-balanced', list: [
+    /* the four original legal badges */
+    ['All Rights Reserved', '© All Rights Reserved', '', 'copyright', '800,80', 'titanium', 'grid'],
+    ['MIT License', 'MIT License', '', 'scale-balanced', '800,80', 'titanium', 'grid'],
+    ['GNU GPLv3', 'GNU GPLv3', '', 'shield-halved', '800,80', 'titanium', 'grid'],
+    ['Creative Commons', 'Creative Commons', '', 'creative-commons', '800,80', 'titanium', 'grid'],
+    /* new */
+    ['Apache 2.0', 'Apache License 2.0', '', 'feather', '800,80', 'copper', 'grid'],
+    ['BSD 3-Clause', 'BSD 3-Clause License', '', 'scale-balanced', '800,80', 'crimson', 'grid'],
+    ['MPL 2.0', 'Mozilla Public License 2.0', '', 'file-contract', '800,80', 'rust', 'grid'],
+    ['GNU LGPLv3', 'GNU LGPLv3', '', 'shield-halved', '800,80', 'gunmetal', 'grid'],
+    ['GNU AGPLv3', 'GNU AGPLv3', '', 'shield', '800,80', 'gunmetal', 'grid'],
+    ['The Unlicense', 'The Unlicense', 'Released into the public domain.', 'unlock', '800,80', 'sage', 'grid'],
+    ['CC BY 4.0', 'CC BY 4.0', 'Free to share and adapt with credit.', 'creative-commons-by', '800,80', 'emerald', 'grid'],
+    ['CC BY-SA 4.0', 'CC BY-SA 4.0', 'Share alike: adaptations use the same license.', 'creative-commons-sa', '800,80', 'emerald', 'grid'],
+    ['CC BY-NC 4.0', 'CC BY-NC 4.0', 'Credit required. No commercial use.', 'creative-commons-nc', '800,80', 'amber', 'grid'],
+    ['CC BY-ND 4.0', 'CC BY-ND 4.0', 'Credit required. No changes.', 'creative-commons-nd', '800,80', 'amber', 'grid'],
+    ['CC0', 'CC0 Public Domain', 'No rights reserved.', 'creative-commons-zero', '800,80', 'forest', 'grid'],
+    ['Open Source', 'OPEN SOURCE', 'Source code is available on GitHub.', 'osi', '800,80', 'cobalt', 'circuit'],
+    ['Open Permissions', 'OPEN PERMISSIONS', 'Use, modify and share. Credit is appreciated.', 'lock-open', '800,80', 'emerald', 'dots'],
+    ['Ask First', 'ASK BEFORE USING', 'Contact me before using any assets from this project.', 'envelope', '800,80', 'amber', 'dots'],
+    ['Modder Resource', "MODDER'S RESOURCE", 'Free to use in your own mods with credit.', 'toolbox', '800,80', 'teal', 'hex'],
+    ['Trademark', 'Trademark Notice', 'All trademarks belong to their respective owners.', 'trademark', '800,80', 'titanium', 'grid'],
+    ['Privacy', 'PRIVACY FIRST', 'No tracking, no accounts, no data collection.', 'user-shield', '800,80', 'aperture', 'grid']
+  ] },
+  badges: { name: 'Badges', icon: 'fa-certificate', list: [
+    ['Stable', 'STABLE', '', 'circle-check', '300,44', 'emerald', 'none'], ['Beta', 'BETA', '', 'flask', '300,44', 'amethyst', 'none'],
+    ['Alpha', 'ALPHA', '', 'vial', '300,44', 'crimson', 'none'], ['Updated', 'UPDATED', '', 'rotate', '300,44', 'cobalt', 'none'],
+    ['New', 'NEW', '', 'wand-magic-sparkles', '300,44', 'royal', 'none'], ['Hotfix', 'HOTFIX', '', 'fire', '300,44', 'lava', 'none'],
+    ['Maintained', 'ACTIVELY MAINTAINED', '', 'heart-pulse', '400,60', 'mint', 'none'], ['Discontinued', 'DISCONTINUED', '', 'ban', '300,44', 'slate', 'none'],
+    ['Open Source', 'OPEN SOURCE', '', 'code', '300,44', 'gunmetal', 'none'], ['Lightweight', 'LIGHTWEIGHT', '', 'feather', '300,44', 'arctic', 'none'],
+    ['No Dependencies', 'NO DEPENDENCIES', '', 'cube', '400,60', 'teal', 'none'], ['Multiplayer', 'MULTIPLAYER READY', '', 'users', '400,60', 'cobalt', 'none'],
+    ['Controller', 'CONTROLLER SUPPORT', '', 'gamepad', '400,60', 'indigo', 'none'], ['Translated', 'TRANSLATED', '', 'language', '300,44', 'ocean', 'none'],
+    ['Discord', 'JOIN OUR DISCORD', '', 'discord', '400,60', 'indigo', 'none'], ['GitHub', 'VIEW ON GITHUB', '', 'github', '400,60', 'obsidian', 'none'],
+    ['YouTube', 'WATCH THE TRAILER', '', 'youtube', '400,60', 'crimson', 'none'], ['Patreon', 'SUPPORT ON PATREON', '', 'patreon', '400,60', 'copper', 'none'],
+    ['Ko-fi / Donate', 'BUY ME A COFFEE', '', 'mug-hot', '400,60', 'espresso', 'none'], ['Help Wanted', 'HELP WANTED', '', 'hand', '300,44', 'amber', 'none']
+  ] }
+};
+/* extra icons used only by presets */
+addIcons('General', 's', 'clock-rotate-left:history,trash-can:trash,person-digging:construction,graduation-cap:school,cloud-arrow-up:upload,mug-hot:coffee,heading');
+
+/* ═══════════════════ STATE ═══════════════════ */
+var DEFAULTS = {
+  main: 'KEY FEATURES & FIXES', sub: '', icon: '', iconSt: 's', size: 32, track: 0, caps: true, fit: true,
+  w: 800, h: 80, pal: 'titanium', c1: '', c2: '', ca: '', grad: 'v', pat: 'grid', pk: 100, pfade: 'none', seed: 7,
+  align: 'center', stripe: 'none', border: 'glass', radius: 14, font: 'Inter', weight: 'k', tfill: 'auto',
+  iplace: 'left', istyle: 'plain', icolor: 'text', fx: { shadow: 1, glow: 0, shine: 0, vignette: 0, grain: 0, outline: 0 }
+};
+var S;
+var LS_CUR = 'aperture.banner.current', LS_LIB = 'aperture.banner.saved';
+var store = {
+  get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+};
+function fresh() { return JSON.parse(JSON.stringify(DEFAULTS)); }
+function normalize(o) {
+  var s = fresh(); if (!o || typeof o !== 'object') return s;
+  Object.keys(s).forEach(function (k) { if (o[k] !== undefined && o[k] !== null && typeof o[k] === typeof s[k]) s[k] = o[k]; });
+  if (o.fx && typeof o.fx === 'object') Object.keys(s.fx).forEach(function (k) { if (o.fx[k] !== undefined) s.fx[k] = o.fx[k] ? 1 : 0; });
+  if (ICON_ALIAS[s.icon]) s.icon = ICON_ALIAS[s.icon];
+  if (!PAL[s.pal] && s.pal !== 'custom') s.pal = 'titanium';
+  if (!FONT[s.font]) s.font = 'Inter';
+  s.w = clamp(Math.round(s.w) || 800, 120, 2400); s.h = clamp(Math.round(s.h) || 80, 30, 1200);
+  s.size = clamp(Math.round(s.size) || 32, 10, 400); s.radius = clamp(s.radius, 0, 300); s.pk = clamp(s.pk, 0, 300);
+  return s;
+}
+function fromHash() {
+  var m = /[#&]d=([^&]+)/.exec(location.hash); if (!m) return null;
+  try { return JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1]).replace(/-/g, '+').replace(/_/g, '/'))))); } catch (e) { return null; }
+}
+function toHash(s) { return btoa(unescape(encodeURIComponent(JSON.stringify(s)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+S = normalize(fromHash() || store.get(LS_CUR, null));
+var exportScale = 2;
+
+/* ═══════════════════ COLOR HELPERS ═══════════════════ */
+function hex2rgb(h) { h = String(h || '#000').replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&'); var n = parseInt(h, 16) || 0; return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function rgba(h, a) { var c = hex2rgb(h); return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + clamp(a, 0, 1) + ')'; }
+function lum(h) { var c = hex2rgb(h).map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
+function mix(a, b, t) { var x = hex2rgb(a), y = hex2rgb(b); return '#' + [0, 1, 2].map(function (i) { return ('0' + Math.round(x[i] + (y[i] - x[i]) * t).toString(16)).slice(-2); }).join(''); }
+function colors(s) {
+  var p = PAL[s.pal] || PAL.titanium;
+  var c1 = s.pal === 'custom' ? (s.c1 || '#22344d') : p[2], c2 = s.pal === 'custom' ? (s.c2 || '#0e151d') : p[3];
+  var ac = s.ca || (s.pal === 'custom' ? '#5b8fe8' : p[4]);
+  var light = lum(mix(c1, c2, .5)) > .45;
+  return { c1: c1, c2: c2, ac: ac, light: light, ink: light ? '#000000' : '#ffffff', text: light ? '#14181d' : '#ffffff' };
+}
+
+/* seeded random so patterns stay put between redraws */
+function rng(seed) { var a = (seed * 2654435761) >>> 0 || 1; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ═══════════════════ PATTERNS ═══════════════════ */
+/* Each pattern draws in logical units. L(a) = line/ink color at alpha a (scaled by strength), D(a) = shade color. */
+var PATTERNS = [
+  ['none', 'Solid', 'Static'],
+  ['circuit', 'Circuit Board', 'Static'], ['sunburst', 'Sunburst Rays', 'Static'], ['wave', 'Topography', 'Static'], ['angles', 'Geometric Angles', 'Static'],
+  ['horizon', 'Perspective Horizon', 'Static'], ['spotlight', 'Dual Spotlights', 'Static'], ['aurora', 'Aurora', 'Static'], ['bokeh', 'Bokeh', 'Static'],
+  ['rings', 'Rings', 'Static'], ['lowpoly', 'Low Poly', 'Static'], ['speed', 'Speed Lines', 'Static'], ['halftone', 'Halftone Fade', 'Static'],
+  ['carbon', 'Carbon Fiber', 'Repeating'], ['grid', 'Tech Grid', 'Repeating'], ['dots', 'Dot Matrix', 'Repeating'], ['scanlines', 'Scanlines', 'Repeating'],
+  ['crosshatch', 'Crosshatch', 'Repeating'], ['hex', 'Hexagons', 'Repeating'], ['chevron', 'Chevrons', 'Repeating'], ['crosses', 'Crosses (+)', 'Repeating'],
+  ['stripes', 'Diagonal Stripes', 'Repeating'], ['hazard', 'Hazard Stripes', 'Repeating'], ['triangles', 'Triangles', 'Repeating'], ['brick', 'Brick', 'Repeating'],
+  ['ripple', 'Ripples', 'Repeating'], ['iso', 'Isometric Grid', 'Repeating'], ['stars', 'Starfield', 'Repeating'], ['blueprint', 'Blueprint', 'Repeating']
+];
+
+function drawPattern(ctx, type, W, H, k, col, seed) {
+  var ink = col.ink, shade = col.light ? '#ffffff' : '#000000';
+  var L = function (a) { return rgba(ink, a * k); }, D = function (a) { return rgba(shade, a * k); }, AC = function (a) { return rgba(col.ac, a * k); };
+  var r = rng(seed), i, j, x, y;
+  var line = function (x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
+  ctx.lineWidth = 1; ctx.strokeStyle = L(.05); ctx.fillStyle = L(.05);
+
+  switch (type) {
+    case 'grid':
+      for (x = 0; x < W; x += 20) line(x + .5, 0, x + .5, H);
+      for (y = 0; y < H; y += 20) line(0, y + .5, W, y + .5);
+      break;
+    case 'blueprint':
+      ctx.strokeStyle = L(.035); for (x = 0; x < W; x += 10) line(x + .5, 0, x + .5, H); for (y = 0; y < H; y += 10) line(0, y + .5, W, y + .5);
+      ctx.strokeStyle = L(.09); for (x = 0; x < W; x += 50) line(x + .5, 0, x + .5, H); for (y = 0; y < H; y += 50) line(0, y + .5, W, y + .5);
+      break;
+    case 'dots':
+      for (x = 10; x < W; x += 15) for (y = 10; y < H; y += 15) { ctx.beginPath(); ctx.arc(x, y, 1.2, 0, 6.2832); ctx.fill(); }
+      break;
+    case 'carbon':
+      for (x = 0, i = 0; x < W; x += 6, i++) for (y = 0, j = 0; y < H; y += 6, j++) {
+        var even = (i + j) % 2 === 0;
+        ctx.fillStyle = D(.28); ctx.fillRect(x, y, 6, 6);
+        ctx.fillStyle = L(.05); if (even) ctx.fillRect(x, y, 6, 3); else ctx.fillRect(x, y, 3, 6);
+      }
+      break;
+    case 'scanlines':
+      ctx.strokeStyle = D(.3); for (y = 0; y < H; y += 4) line(0, y + .5, W, y + .5);
+      break;
+    case 'circuit':
+      ctx.strokeStyle = L(.12); ctx.fillStyle = L(.12); ctx.lineWidth = 2;
+      var trace = function (pts) {
+        ctx.beginPath(); ctx.moveTo(pts[0][0] * W, pts[0][1] * H); for (var t = 1; t < pts.length; t++) ctx.lineTo(pts[t][0] * W, pts[t][1] * H); ctx.stroke();
+        var e = pts[pts.length - 1]; ctx.beginPath(); ctx.arc(e[0] * W, e[1] * H, 3, 0, 6.2832); ctx.fill();
+      };
+      trace([[0, .2], [.1, .2], [.15, .4], [.3, .4]]); trace([[0, .8], [.05, .8], [.15, .5], [.25, .5]]); trace([[1, .3], [.9, .3], [.85, .6], [.7, .6]]);
+      ctx.strokeStyle = L(.07); ctx.fillStyle = L(.07); ctx.lineWidth = 1.5;
+      trace([[.05, 1], [.08, .9], [.2, .9], [.24, .75]]); trace([[1, .85], [.93, .85], [.9, .95], [.78, .95]]); trace([[.38, 0], [.4, .12], [.5, .12]]); trace([[.95, 0], [.93, .15], [.82, .15], [.8, .3]]);
+      break;
+    case 'sunburst':
+      var cx = W / 2, cy = H / 2, R = Math.hypot(W, H), n = 48;
+      ctx.fillStyle = L(.035);
+      for (i = 0; i < n; i += 2) { var a1 = i / n * 6.2832, a2 = (i + 1) / n * 6.2832; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a1) * R, cy + Math.sin(a1) * R); ctx.lineTo(cx + Math.cos(a2) * R, cy + Math.sin(a2) * R); ctx.closePath(); ctx.fill(); }
+      break;
+    case 'wave':
+      ctx.strokeStyle = L(.07); var rows = Math.max(6, Math.round(H / 9));
+      for (i = -2; i < rows + 2; i++) {
+        ctx.beginPath(); var y0 = i * H / rows;
+        for (x = 0; x <= W; x += 6) { y = y0 + Math.sin(x / W * 7 + i * .55) * H * .09 + Math.sin(x / W * 17 + i) * H * .035; if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+        ctx.stroke();
+      }
+      break;
+    case 'angles':
+      var poly = function (pts, a) { ctx.fillStyle = a > 0 ? L(a) : D(-a); ctx.beginPath(); ctx.moveTo(pts[0][0] * W, pts[0][1] * H); for (var t = 1; t < pts.length; t++) ctx.lineTo(pts[t][0] * W, pts[t][1] * H); ctx.closePath(); ctx.fill(); };
+      poly([[.62, 0], [.82, 0], [.7, 1], [.5, 1]], .035); poly([[.78, 0], [1, 0], [1, 1], [.66, 1]], .05); poly([[.9, 0], [1, 0], [1, .6]], .04);
+      poly([[0, 0], [.18, 0], [.06, 1], [0, 1]], .035); poly([[0, .55], [.1, 1], [0, 1]], -.18); poly([[.86, 1], [1, .35], [1, 1]], -.15);
+      break;
+    case 'horizon':
+      var hy = H * .42, vx = W / 2; ctx.strokeStyle = L(.09);
+      line(0, hy, W, hy);
+      for (i = -24; i <= 24; i++) line(vx + i * 8, hy, vx + i * W / 10, H * 3);
+      for (j = 1; j < 14; j++) { y = hy + Math.pow(j / 14, 2.2) * (H - hy) * 1.2; line(0, y, W, y); }
+      var g = ctx.createLinearGradient(0, 0, 0, hy); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, AC(.18)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, hy);
+      break;
+    case 'spotlight':
+      [.18, .82].forEach(function (fx) {
+        ctx.save(); ctx.translate(fx * W, -H * .25); ctx.scale(1, 2.2);
+        var gr = ctx.createRadialGradient(0, 0, 0, 0, 0, H * .9); gr.addColorStop(0, L(.2)); gr.addColorStop(1, L(0));
+        ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, H * .9, 0, 6.2832); ctx.fill(); ctx.restore();
+      });
+      break;
+    case 'aurora':
+      for (i = 0; i < 5; i++) {
+        var bx = r() * W, by = r() * H, br = (0.4 + r() * .6) * Math.max(H * 1.4, W * .22);
+        ctx.save(); ctx.translate(bx, by); ctx.scale(1.8, .7);
+        var ag = ctx.createRadialGradient(0, 0, 0, 0, 0, br); var c = i % 2 ? col.ac : mix(col.ac, '#ffffff', .35);
+        ag.addColorStop(0, rgba(c, .22 * k)); ag.addColorStop(1, rgba(c, 0)); ctx.fillStyle = ag; ctx.fillRect(-br, -br, br * 2, br * 2); ctx.restore();
+      }
+      break;
+    case 'bokeh':
+      for (i = 0; i < Math.round(W * H / 1800) + 10; i++) {
+        var rr = 2 + Math.pow(r(), 2.5) * H * .5; ctx.fillStyle = r() < .35 ? AC(.06 + r() * .08) : L(.025 + r() * .05);
+        ctx.beginPath(); ctx.arc(r() * W, r() * H, rr, 0, 6.2832); ctx.fill();
+      }
+      break;
+    case 'rings':
+      ctx.strokeStyle = L(.07);
+      [[W * .92, H * .5], [W * .06, H * 1.1]].forEach(function (c) { for (var q = 10; q < Math.max(W, H) * .6; q += 12) { ctx.beginPath(); ctx.arc(c[0], c[1], q, 0, 6.2832); ctx.stroke(); } });
+      break;
+    case 'lowpoly':
+      var cs = Math.max(26, H / 2.2), cols = Math.ceil(W / cs) + 2, rws = Math.ceil(H / cs) + 2, P = [];
+      for (j = 0; j < rws; j++) { P[j] = []; for (i = 0; i < cols; i++) P[j][i] = [(i - .5) * cs + (r() - .5) * cs * .7, (j - .5) * cs + (r() - .5) * cs * .7]; }
+      var tri = function (a, b, c2) { var v = r(); ctx.fillStyle = v < .5 ? L(v * .1) : D((v - .5) * .4); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c2[0], c2[1]); ctx.closePath(); ctx.fill(); ctx.strokeStyle = L(.03); ctx.stroke(); };
+      for (j = 0; j < rws - 1; j++) for (i = 0; i < cols - 1; i++) { tri(P[j][i], P[j][i + 1], P[j + 1][i]); tri(P[j][i + 1], P[j + 1][i + 1], P[j + 1][i]); }
+      break;
+    case 'speed':
+      for (i = 0; i < Math.round(H / 2.5); i++) {
+        y = r() * H; var len = W * (.08 + r() * .35), sx = r() * W;
+        var sg = ctx.createLinearGradient(sx, 0, sx + len, 0); sg.addColorStop(0, L(0)); sg.addColorStop(1, r() < .3 ? AC(.35) : L(.12));
+        ctx.strokeStyle = sg; ctx.lineWidth = .6 + r() * 1.4; line(sx, y, sx + len, y);
+      }
+      break;
+    case 'halftone':
+      ctx.fillStyle = L(.1);
+      for (x = 6; x < W; x += 10) for (y = 6, i = 0; y < H; y += 10, i++) { var rad = Math.pow(x / W, 1.6) * 4; if (rad > .25) { ctx.beginPath(); ctx.arc(x + (i % 2) * 5, y, rad, 0, 6.2832); ctx.fill(); } }
+      break;
+    case 'crosshatch':
+      for (i = -H; i < W; i += 10) { line(i, 0, i + H, H); line(i + H, 0, i, H); }
+      break;
+    case 'hex':
+      var hr = 12, hw = Math.sqrt(3) * hr;
+      for (j = 0, y = 0; y < H + hr * 2; y += hr * 1.5, j++) for (x = (j % 2) * hw / 2; x < W + hw; x += hw) {
+        ctx.beginPath(); for (i = 0; i < 6; i++) { var an = Math.PI / 6 + i * Math.PI / 3, px = x + Math.cos(an) * hr, py = y + Math.sin(an) * hr; if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); } ctx.closePath(); ctx.stroke();
+      }
+      break;
+    case 'chevron':
+      ctx.strokeStyle = L(.06); ctx.lineWidth = 2;
+      for (y = -8; y < H + 16; y += 14) { ctx.beginPath(); for (x = 0, i = 0; x <= W + 16; x += 12, i++) { if (!i) ctx.moveTo(x, y + (i % 2) * 7); else ctx.lineTo(x, y + (i % 2) * 7); } ctx.stroke(); }
+      break;
+    case 'crosses':
+      ctx.strokeStyle = L(.09); ctx.lineWidth = 1.5;
+      for (x = 12, i = 0; x < W; x += 24, i++) for (y = 12; y < H; y += 24) { line(x - 3.5, y, x + 3.5, y); line(x, y - 3.5, x, y + 3.5); }
+      break;
+    case 'stripes':
+      ctx.fillStyle = L(.035);
+      for (i = -H; i < W + H; i += 18) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + 8, 0); ctx.lineTo(i + 8 - H, H); ctx.lineTo(i - H, H); ctx.closePath(); ctx.fill(); }
+      break;
+    case 'hazard':
+      var hz = Math.max(6, H * .12), sw = 14;
+      ctx.fillStyle = rgba(col.ac, .5 * k);
+      [0, H - hz].forEach(function (yy) { ctx.save(); ctx.beginPath(); ctx.rect(0, yy, W, hz); ctx.clip(); for (i = -hz; i < W + hz; i += sw * 2) { ctx.beginPath(); ctx.moveTo(i, yy + hz); ctx.lineTo(i + sw, yy + hz); ctx.lineTo(i + sw + hz, yy); ctx.lineTo(i + hz, yy); ctx.closePath(); ctx.fill(); } ctx.restore(); });
+      ctx.fillStyle = L(.02); for (i = -H; i < W + H; i += 28) { ctx.beginPath(); ctx.moveTo(i, hz); ctx.lineTo(i + 14, hz); ctx.lineTo(i + 14 - H, H - hz); ctx.lineTo(i - H, H - hz); ctx.closePath(); ctx.fill(); }
+      break;
+    case 'triangles':
+      var ts = 22, th = ts * .866;
+      for (j = 0, y = 0; y < H; y += th, j++) for (i = 0, x = -ts; x < W + ts; x += ts / 2, i++) {
+        var up = (i + j) % 2 === 0; ctx.fillStyle = up ? L(.04) : D(.08);
+        ctx.beginPath(); if (up) { ctx.moveTo(x, y + th); ctx.lineTo(x + ts / 2, y); ctx.lineTo(x + ts, y + th); } else { ctx.moveTo(x, y); ctx.lineTo(x + ts, y); ctx.lineTo(x + ts / 2, y + th); } ctx.closePath(); ctx.fill();
+      }
+      break;
+    case 'brick':
+      ctx.strokeStyle = L(.06);
+      for (j = 0, y = 0; y < H; y += 13, j++) { line(0, y + .5, W, y + .5); for (x = (j % 2) * 15; x < W; x += 30) line(x + .5, y, x + .5, y + 13); }
+      break;
+    case 'ripple':
+      ctx.strokeStyle = L(.06);
+      for (y = -10; y < H + 10; y += 9) { ctx.beginPath(); for (x = 0; x <= W; x += 4) { var yy2 = y + Math.sin(x / 14) * 3; if (!x) ctx.moveTo(x, yy2); else ctx.lineTo(x, yy2); } ctx.stroke(); }
+      break;
+    case 'iso':
+      ctx.strokeStyle = L(.05); var is = 18, tn = Math.tan(Math.PI / 6);
+      for (x = 0; x < W; x += is * 1.732 / 2) line(x + .5, 0, x + .5, H);
+      for (i = -W; i < W + H / tn; i += is) { line(i, 0, i + H / tn, H); line(i, H, i + H / tn, 0); }
+      break;
+    case 'stars':
+      for (i = 0; i < Math.round(W * H / 260); i++) { ctx.fillStyle = L(.08 + r() * .3); var sr = r() < .92 ? .6 : 1.2; ctx.beginPath(); ctx.arc(r() * W, r() * H, sr, 0, 6.2832); ctx.fill(); }
+      for (i = 0; i < Math.max(2, Math.round(W / 260)); i++) {
+        x = r() * W; y = r() * H; var s4 = 3 + r() * 4; ctx.fillStyle = L(.55);
+        ctx.beginPath(); ctx.moveTo(x, y - s4); ctx.quadraticCurveTo(x, y, x + s4, y); ctx.quadraticCurveTo(x, y, x, y + s4); ctx.quadraticCurveTo(x, y, x - s4, y); ctx.quadraticCurveTo(x, y, x, y - s4); ctx.fill();
+      }
+      break;
+  }
+}
+
+/* ═══════════════════ FONTS & ICONS ═══════════════════ */
+var glyphCache = {};
+function glyph(name, st) {
+  if (!name) return '';
+  var key = st + name; if (glyphCache[key] !== undefined) return glyphCache[key];
+  var probe = $('fa-probe'), el = document.createElement('i');
+  el.className = (st === 'b' ? 'fa-brands' : st === 'r' ? 'fa-regular' : 'fa-solid') + ' fa-' + name; probe.appendChild(el);
+  var c = getComputedStyle(el, '::before').content || ''; probe.removeChild(el);
+  c = c.replace(/^["']|["']$/g, '');
+  if (!c || c === 'none' || c === 'normal') return '';         // stylesheet not ready yet: try again next draw
+  return (glyphCache[key] = c);
+}
+function iconFont(st, px) { return (st === 'b' ? '400 ' : st === 'r' ? '400 ' : '900 ') + px + 'px "Font Awesome 6 ' + (st === 'b' ? 'Brands' : 'Free') + '"'; }
+var fontPending = {};
+function want(font, text) {
+  if (!document.fonts || !document.fonts.check) return;
+  var key = font + '|' + (text || '').slice(0, 1);
+  try { if (document.fonts.check(font, text || 'A')) return; } catch (e) { return; }
+  if (fontPending[key]) return; fontPending[key] = 1;
+  document.fonts.load(font, text || 'A').then(function () { fontPending[key] = 0; schedule(); }, function () {});
+}
+
+/* ═══════════════════ RENDER ═══════════════════ */
+function rr(ctx, x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else { ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); } }
+
+var grainTile = null;
+function getGrain(seed) {
+  if (grainTile && grainTile.seed === seed) return grainTile.c;
+  var c = document.createElement('canvas'); c.width = c.height = 128; var g = c.getContext('2d'), d = g.createImageData(128, 128), r = rng(seed + 99);
+  for (var i = 0; i < d.data.length; i += 4) { var v = r() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+  g.putImageData(d, 0, 0); grainTile = { seed: seed, c: c }; return c;
+}
+
+function render(canvas, s, scale) {
+  var W = s.w, H = s.h, ctx = canvas.getContext('2d'), col = colors(s);
+  canvas.width = Math.round(W * scale); canvas.height = Math.round(H * scale);
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  var R = clamp(s.radius, 0, Math.min(W, H) / 2);
+
+  /* background */
+  var g;
+  if (s.grad === 'h') g = ctx.createLinearGradient(0, 0, W, 0);
+  else if (s.grad === 'd') g = ctx.createLinearGradient(0, 0, Math.min(W, H * 3), H);
+  else if (s.grad === 'r') { g = null; }
+  else g = ctx.createLinearGradient(0, 0, 0, H);
+  ctx.save(); rr(ctx, 0, 0, W, H, R); ctx.clip();
+  if (s.grad === 'flat') { ctx.fillStyle = mix(col.c1, col.c2, .5); ctx.fillRect(0, 0, W, H); }
+  else if (g) { g.addColorStop(0, col.c1); g.addColorStop(1, col.c2); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+  else {
+    ctx.fillStyle = col.c2; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(1, H / W);
+    var rg = ctx.createRadialGradient(0, 0, 0, 0, 0, W * .62); rg.addColorStop(0, mix(col.c1, '#ffffff', col.light ? .3 : .06)); rg.addColorStop(1, col.c2);
+    ctx.fillStyle = rg; ctx.fillRect(-W / 2, -W / 2, W, W); ctx.restore();
+  }
+
+  /* pattern (drawn on its own layer so it can fade) */
+  if (s.pat !== 'none' && s.pk > 0) {
+    var pc = document.createElement('canvas'); pc.width = canvas.width; pc.height = canvas.height;
+    var px = pc.getContext('2d'); px.setTransform(scale, 0, 0, scale, 0, 0);
+    drawPattern(px, s.pat, W, H, s.pk / 100, col, s.seed);
+    if (s.pfade !== 'none') {
+      px.globalCompositeOperation = 'destination-in'; var m;
+      if (s.pfade === 'left') { m = px.createLinearGradient(0, 0, W, 0); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(.75, '#000'); }
+      else if (s.pfade === 'right') { m = px.createLinearGradient(0, 0, W, 0); m.addColorStop(.25, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); }
+      if (m) { px.fillStyle = m; px.fillRect(0, 0, W, H); }
+      else {
+        px.save(); px.translate(W / 2, H / 2); px.scale(1, H / W);
+        m = px.createRadialGradient(0, 0, 0, 0, 0, W * .55);
+        if (s.pfade === 'center') { m.addColorStop(0, 'rgba(0,0,0,.08)'); m.addColorStop(.55, 'rgba(0,0,0,.5)'); m.addColorStop(1, '#000'); }
+        else { m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(.6, 'rgba(0,0,0,.05)'); m.addColorStop(1, '#000'); }
+        px.fillStyle = m; px.fillRect(-W / 2, -W / 2, W, W); px.restore();
+      }
+    }
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(pc, 0, 0); ctx.restore();
+  }
+
+  /* effects behind the text */
+  if (s.fx.vignette) {
+    ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(1, H / W);
+    var vg = ctx.createRadialGradient(0, 0, W * .2, 0, 0, W * .62); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, col.light ? 'rgba(0,0,0,.18)' : 'rgba(0,0,0,.55)');
+    ctx.fillStyle = vg; ctx.fillRect(-W / 2, -W / 2, W, W); ctx.restore();
+  }
+  if (s.fx.shine) { var sh = ctx.createLinearGradient(0, 0, 0, H); sh.addColorStop(0, 'rgba(255,255,255,.13)'); sh.addColorStop(.5, 'rgba(255,255,255,.03)'); sh.addColorStop(.501, 'rgba(255,255,255,0)'); ctx.fillStyle = sh; ctx.fillRect(0, 0, W, H); }
+  if (s.fx.grain) { ctx.save(); ctx.globalAlpha = col.light ? .06 : .07; ctx.globalCompositeOperation = 'overlay'; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = ctx.createPattern(getGrain(s.seed), 'repeat'); ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.restore(); }
+
+  /* accent bar */
+  var bar = Math.max(3, Math.round(Math.min(W, H) * .06));
+  ctx.fillStyle = col.ac;
+  if (s.stripe === 'left') ctx.fillRect(0, 0, bar + 1, H);
+  else if (s.stripe === 'top') ctx.fillRect(0, 0, W, bar);
+  else if (s.stripe === 'bottom') ctx.fillRect(0, H - bar, W, bar);
+  ctx.restore();
+
+  /* border */
+  if (s.border !== 'none') {
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = s.border === 'accent' ? rgba(col.ac, .85) : (col.light ? 'rgba(0,0,0,.14)' : 'rgba(255,255,255,.12)');
+    rr(ctx, .75, .75, W - 1.5, H - 1.5, R - .75); ctx.stroke();
+    if (s.border === 'double') { var ins = Math.max(4, Math.min(8, H * .08)); ctx.lineWidth = 1; ctx.strokeStyle = rgba(col.ac, .5); rr(ctx, ins, ins, W - ins * 2, H - ins * 2, Math.max(0, R - ins)); ctx.stroke(); }
+  }
+
+  drawContent(ctx, s, col, scale, bar);
+}
+
+function drawContent(ctx, s, col, scale, bar) {
+  var W = s.w, H = s.h;
+  var text = s.caps ? s.main.toUpperCase() : s.main, sub = s.sub.trim();
+  var f = FONT[s.font] || FONT.Inter, fw = f[2][s.weight] || 800, fam = "'" + f[0] + "', Inter, sans-serif";
+  var hasIcon = !!s.icon, gch = hasIcon ? glyph(s.icon, s.iconSt) : '';
+  if (hasIcon && !gch) hasIcon = false;
+  var place = hasIcon ? s.iplace : 'none';
+  var tc = s.tfill === 'accent' ? col.ac : col.text;
+  var icCol = s.icolor === 'accent' ? col.ac : (s.tfill === 'accent' ? col.ac : col.text);
+
+  var padX = clamp(H * .3, 14, 72) + (s.stripe === 'left' ? bar + 4 : 0), padY = Math.max(6, H * .12);
+  var top0 = s.stripe === 'top' ? bar : 0, bot0 = s.stripe === 'bottom' ? bar : 0;
+  var availW = W - padX - clamp(H * .3, 14, 72), availH = H - padY * 2 - top0 - bot0;
+
+  var M = {};
+  function measure(sz) {
+    M.sz = sz; M.sub = sz * .45; M.main = fw + ' ' + sz + 'px ' + fam; M.subf = '500 ' + M.sub + "px Inter, sans-serif";
+    M.track = s.track / 100 * sz;
+    ctx.font = M.main; setTrack(ctx, M.track); M.tw = text ? ctx.measureText(text).width : 0; setTrack(ctx, 0);
+    ctx.font = M.subf; M.sw = sub ? ctx.measureText(sub).width : 0;
+    M.gap = sz * .16 + 2;
+    M.bh = text ? sz + (sub ? M.gap + M.sub : 0) : (sub ? M.sub : 0);
+    M.bw = Math.max(M.tw, M.sw);
+    if (hasIcon) {
+      var big = place === 'above';
+      if (s.istyle === 'plain') { M.ipx = sz * (big ? 1.9 : 1.1); ctx.font = iconFont(s.iconSt, M.ipx); M.iw = ctx.measureText(gch).width; M.ih = M.ipx; }
+      else { M.box = big ? sz * 2.6 : Math.max(sz * 1.35, Math.min(M.bh * 1.05, sz * 2.1)); M.ipx = M.box * .5; M.iw = M.ih = M.box; }
+      M.ig = sz * .62;
+    } else { M.iw = M.ih = M.ig = 0; }
+    var n = place === 'both' ? 2 : (place === 'left' || place === 'right') ? 1 : 0;
+    if (place === 'above') { M.tW = Math.max(M.bw, M.iw); M.tH = M.ih + M.ig * .6 + M.bh; }
+    else { M.tW = M.bw + n * (M.iw + M.ig); M.tH = Math.max(M.bh, M.ih); }
+  }
+  measure(s.size);
+  if (s.fit && (M.tW > availW || M.tH > availH) && M.tW > 0) {
+    var k = Math.min(availW / M.tW, availH / M.tH, 1); measure(Math.max(6, s.size * k));
+    if (M.tW > availW || M.tH > availH) measure(Math.max(6, M.sz * Math.min(availW / M.tW, availH / M.tH)));
+  }
+  want(M.main, text || 'A'); want(M.subf, sub || 'A'); if (s.icon) want(iconFont(s.iconSt, 20), gch || 'A');
+
+  var cy = top0 + (H - top0 - bot0) / 2;
+  var x0 = s.align === 'left' ? padX : (W - M.tW) / 2;
+  var bx, by, lineAlign, ix = [], iy;
+  if (place === 'above') {
+    by = cy - M.tH / 2 + M.ih + M.ig * .6; iy = cy - M.tH / 2 + M.ih / 2;
+    var colX = s.align === 'left' ? x0 : W / 2;
+    ix.push(s.align === 'left' ? x0 + M.iw / 2 : W / 2);
+    bx = colX; lineAlign = s.align === 'left' ? 'left' : 'center';
+  } else {
+    by = cy - M.bh / 2; iy = cy;
+    var cur = x0;
+    if (place === 'left' || place === 'both') { ix.push(cur + M.iw / 2); cur += M.iw + M.ig; }
+    bx = cur;
+    if (place === 'both') { lineAlign = 'center'; bx = cur + M.bw / 2; }
+    else if (place === 'right') { lineAlign = 'right'; bx = cur + M.bw; }
+    else if (place === 'left') lineAlign = 'left';
+    else { lineAlign = s.align === 'left' ? 'left' : 'center'; bx = s.align === 'left' ? x0 : W / 2; }
+    if (place === 'right' || place === 'both') ix.push(x0 + M.tW - M.iw / 2);
+  }
+
+  /* text & icon passes, with the original double drop shadow */
+  function withFx(draw, isSub) {
+    ctx.save();
+    if (s.fx.glow && !isSub) { ctx.shadowColor = rgba(col.ac, .85); ctx.shadowBlur = M.sz * .55 * scale; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0; draw(); }
+    if (s.fx.shadow) {
+      ctx.shadowColor = col.light ? 'rgba(0,0,0,.22)' : 'rgba(0,0,0,.9)'; ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = (col.light ? 1.5 : 4) * scale * clamp(M.sz / 32, .5, 3);
+      ctx.shadowBlur = (col.light ? 4 : 8) * scale * clamp(M.sz / 32, .5, 3); draw();
+      if (!isSub && !col.light) { ctx.shadowBlur = 14 * scale * clamp(M.sz / 32, .5, 3); draw(); }
+    }
+    if (!s.fx.shadow && !s.fx.glow) draw();
+    ctx.restore();
+  }
+  function textFill(y0, sz) {
+    if (s.tfill === 'fade') { var g = ctx.createLinearGradient(0, y0, 0, y0 + sz); g.addColorStop(0, col.text); g.addColorStop(1, col.ac); return g; }
+    if (s.tfill === 'metal') { var m = ctx.createLinearGradient(0, y0, 0, y0 + sz); m.addColorStop(0, col.light ? '#555c66' : '#ffffff'); m.addColorStop(.48, col.light ? '#1c2229' : '#c9d1db'); m.addColorStop(.52, col.light ? '#3a424c' : '#8a95a3'); m.addColorStop(1, col.light ? '#0f1318' : '#f2f5f8'); return m; }
+    return tc;
+  }
+
+  /* icons */
+  ix.forEach(function (cx) {
+    if (s.istyle !== 'plain') {
+      var b = M.box, x = cx - b / 2, y = iy - b / 2;
+      ctx.save();
+      if (s.istyle === 'chip') { rr(ctx, x, y, b, b, b * .28); ctx.fillStyle = rgba(col.ac, col.light ? .14 : .18); ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = rgba(col.ac, .55); ctx.stroke(); }
+      else { ctx.beginPath(); ctx.arc(cx, iy, b / 2 - 1, 0, 6.2832); ctx.fillStyle = col.light ? 'rgba(0,0,0,.04)' : 'rgba(255,255,255,.04)'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = rgba(col.ac, .8); ctx.stroke(); }
+      ctx.restore();
+    }
+    ctx.font = iconFont(s.iconSt, M.ipx); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = s.istyle === 'plain' ? icCol : (s.icolor === 'accent' ? col.ac : icCol);
+    withFx(function () { ctx.fillText(gch, cx, iy + M.ipx * .02); }, s.istyle !== 'plain');
+  });
+
+  /* main + subtitle */
+  ctx.textAlign = lineAlign; ctx.textBaseline = 'middle';
+  if (text) {
+    var my = by + M.sz / 2 + (s.caps ? M.sz * .04 : M.sz * .02);
+    ctx.font = M.main; setTrack(ctx, M.track);
+    var tx = bx; if (M.track && lineAlign === 'center') tx += M.track / 2; else if (M.track && lineAlign === 'right') tx += M.track;
+    ctx.fillStyle = textFill(by, M.sz);
+    withFx(function () { ctx.fillText(text, tx, my); });
+    if (s.fx.outline) { ctx.lineWidth = Math.max(1, M.sz * .035); ctx.strokeStyle = rgba(col.ac, .9); ctx.strokeText(text, tx, my); }
+    setTrack(ctx, 0);
+  }
+  if (sub) {
+    ctx.font = M.subf; ctx.fillStyle = rgba(col.text, col.light ? .72 : .75);
+    var sy = text ? by + M.sz + M.gap + M.sub / 2 : by + M.sub / 2;
+    withFx(function () { ctx.fillText(sub, bx, sy); }, true);
+  }
+}
+var trackOK = (function () { try { return 'letterSpacing' in document.createElement('canvas').getContext('2d'); } catch (e) { return false; } })();
+function setTrack(ctx, px) { if (trackOK) ctx.letterSpacing = (Math.round(px * 100) / 100) + 'px'; }
+
+/* ═══════════════════ UI ═══════════════════ */
+var cv = $('cv'), raf = 0, saveT = 0;
+function previewScale() { return Math.max(2, Math.min(3, window.devicePixelRatio || 1)); }
+function schedule() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; draw(); }); }
+function draw() {
+  render(cv, S, previewScale());
+  var ex = exportScale;
+  $('dims').innerHTML = '<b>' + S.w + ' × ' + S.h + '</b> &nbsp;·&nbsp; PNG ' + (S.w * ex) + ' × ' + (S.h * ex) + ' px';
+  cv.style.width = S.w + 'px';
+  cv.setAttribute('aria-label', 'Banner preview: ' + (S.main || '') + (S.sub ? '. ' + S.sub : ''));
+  clearTimeout(saveT); saveT = setTimeout(function () { store.set(LS_CUR, S); }, 250);
+}
+function set(k, v) { S[k] = v; sync(); schedule(); }
+
+function toast(m) { var t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('show'); }, 2200); }
+function segs(id, key, onPick) {
+  var el = $(id);
+  el.addEventListener('click', function (e) { var b = e.target.closest('button[data-v]'); if (!b) return; if (onPick) onPick(b.getAttribute('data-v')); else set(key, b.getAttribute('data-v')); });
+}
+function segOn(id, v) { Array.prototype.forEach.call($(id).querySelectorAll('button[data-v]'), function (b) { var on = b.getAttribute('data-v') === String(v); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
+
+/* sizes */
+(function () {
+  var groups = {}, order = [];
+  SIZES.forEach(function (z) { if (!groups[z[2]]) { groups[z[2]] = []; order.push(z[2]); } groups[z[2]].push(z); });
+  $('size').innerHTML = '<option value="custom">Custom size</option>' + order.map(function (g) {
+    return '<optgroup label="' + esc(g) + '">' + groups[g].map(function (z) { var d = z[0].split(','); return '<option value="' + z[0] + '">' + esc(z[1]) + ' (' + d[0] + ' × ' + d[1] + ')</option>'; }).join('') + '</optgroup>';
+  }).join('');
+})();
+function suggestSize(w, h) { return Math.round(clamp(Math.min(h * .4, w * (h > w * .4 ? .09 : .07)), 12, 200)); }
+function applySize(str, keepFont) {
+  var d = str.split(','); S.w = +d[0]; S.h = +d[1];
+  if (!keepFont) S.size = suggestSize(S.w, S.h);
+  if (S.h > S.w * .6 && (S.iplace === 'left' || S.iplace === 'right') && S.icon) S.iplace = 'above';
+  else if (S.h <= S.w * .35 && S.iplace === 'above') S.iplace = 'left';
+  if (S.radius > Math.min(S.w, S.h) / 2) S.radius = Math.round(Math.min(S.w, S.h) / 2);
+}
+$('size').addEventListener('change', function () { if (this.value === 'custom') return; applySize(this.value); sync(); schedule(); });
+['w', 'h'].forEach(function (k) {
+  $(k).addEventListener('input', function () { var v = parseInt(this.value, 10); if (!v) return; S[k] = clamp(v, k === 'w' ? 120 : 30, k === 'w' ? 2400 : 1200); syncSize(); schedule(); });
+  $(k).addEventListener('change', function () { sync(); });
+});
+function syncSize() { var v = S.w + ',' + S.h; $('size').value = SIZES.some(function (z) { return z[0] === v; }) ? v : 'custom'; }
+
+/* fonts */
+$('font').innerHTML = FONTS.map(function (f) { return '<option value="' + esc(f[0]) + '" style="font-family:\'' + esc(f[0]) + '\'">' + esc(f[1]) + '</option>'; }).join('');
+$('font').addEventListener('change', function () { set('font', this.value); });
+
+/* text */
+$('t-main').addEventListener('input', function () { S.main = this.value; schedule(); });
+$('t-sub').addEventListener('input', function () { S.sub = this.value; schedule(); });
+function rangeBind(id, key, fmt) { $(id).addEventListener('input', function () { S[key] = +this.value; $(id + '-o').textContent = fmt(S[key]); schedule(); }); }
+rangeBind('fsize', 'size', function (v) { return v + 'px'; });
+rangeBind('track', 'track', function (v) { return (v / 100).toFixed(2) + 'em'; });
+rangeBind('radius', 'radius', function (v) { return v + 'px'; });
+rangeBind('pk', 'pk', function (v) { return v + '%'; });
+$('caps').addEventListener('change', function () { set('caps', this.checked); });
+$('fit').addEventListener('change', function () { set('fit', this.checked); });
+$('pfade').addEventListener('change', function () { set('pfade', this.value); });
+$('reseed').addEventListener('click', function () { S.seed = (Math.random() * 1e6) | 0; schedule(); thumbs(); });
+
+segs('iplace', 'iplace'); segs('istyle', 'istyle'); segs('icolor', 'icolor'); segs('grad', 'grad');
+segs('align', 'align'); segs('stripe', 'stripe'); segs('border', 'border'); segs('weight', 'weight'); segs('tfill', 'tfill');
+segs('scale', null, function (v) { exportScale = +v; segOn('scale', v); draw(); });
+segs('bgmode', null, function (v) { $('stage').className = 'stage ' + v; segOn('bgmode', v); });
+
+/* effects */
+var FX = [['shadow', 'Drop shadow', 'fa-clone'], ['glow', 'Accent glow', 'fa-sun'], ['outline', 'Accent outline', 'fa-pen-ruler'], ['shine', 'Glass shine', 'fa-wand-magic-sparkles'], ['vignette', 'Vignette', 'fa-circle-half-stroke'], ['grain', 'Film grain', 'fa-braille']];
+$('fx').innerHTML = FX.map(function (f) { return '<button type="button" class="chip" data-fx="' + f[0] + '"><i class="fa-solid ' + f[2] + '"></i>' + f[1] + '</button>'; }).join('');
+$('fx').addEventListener('click', function (e) { var b = e.target.closest('[data-fx]'); if (!b) return; var k = b.getAttribute('data-fx'); S.fx[k] = S.fx[k] ? 0 : 1; sync(); schedule(); });
+
+/* palettes */
+$('pal').innerHTML = PALETTES.map(function (p) { return '<button type="button" class="swatch" data-p="' + p[0] + '" title="' + esc(p[1]) + '" aria-label="' + esc(p[1]) + '" style="background:linear-gradient(' + p[2] + ',' + p[3] + ');--ac:' + p[4] + '"></button>'; }).join('') +
+  '<button type="button" class="swatch custom" data-p="custom" title="Custom colors" aria-label="Custom colors"><i class="fa-solid fa-eye-dropper"></i></button>';
+$('pal').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-p]'); if (!b) return; var p = b.getAttribute('data-p');
+  if (p === 'custom' && S.pal !== 'custom') { var c = colors(S); S.c1 = c.c1; S.c2 = c.c2; }
+  S.pal = p; if (p !== 'custom') S.ca = ''; sync(); schedule(); thumbs();
+});
+$('c1').addEventListener('input', function () { S.pal = 'custom'; S.c1 = this.value; if (!S.c2) S.c2 = colors(S).c2; sync(); schedule(); thumbsSoon(); });
+$('c2').addEventListener('input', function () { S.pal = 'custom'; S.c2 = this.value; if (!S.c1) S.c1 = colors(S).c1; sync(); schedule(); thumbsSoon(); });
+$('ca').addEventListener('input', function () { S.ca = this.value; sync(); schedule(); thumbsSoon(); });
+$('ca-auto').addEventListener('click', function (e) { e.preventDefault(); S.ca = ''; sync(); schedule(); thumbs(); });
+
+/* pattern tiles */
+(function () {
+  var html = '', last = '';
+  PATTERNS.forEach(function (p) {
+    if (p[2] !== last) { html += '<div class="pgh">' + esc(p[2]) + '</div>'; last = p[2]; }
+    html += '<button type="button" class="ptile" data-pt="' + p[0] + '" title="' + esc(p[1]) + '"><canvas width="208" height="80"></canvas><span>' + esc(p[1]) + '</span></button>';
+  });
+  $('pats').innerHTML = html;
+  $('pats').addEventListener('click', function (e) { var b = e.target.closest('[data-pt]'); if (b) set('pat', b.getAttribute('data-pt')); });
+})();
+var thumbT = 0;
+function thumbsSoon() { clearTimeout(thumbT); thumbT = setTimeout(thumbs, 120); }
+function thumbs() {
+  var col = colors(S);
+  Array.prototype.forEach.call($('pats').querySelectorAll('.ptile'), function (b) {
+    var c = b.querySelector('canvas'), x = c.getContext('2d'), W = 104, H = 40;
+    x.setTransform(2, 0, 0, 2, 0, 0);
+    var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, col.c1); g.addColorStop(1, col.c2); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.save(); x.beginPath(); x.rect(0, 0, W, H); x.clip(); drawPattern(x, b.getAttribute('data-pt'), W, H, 1.8, col, S.seed); x.restore();
+  });
+}
+
+/* icons */
+var iconCat = 'All';
+$('icats').innerHTML = ICON_CATS.map(function (c) { return '<button type="button" class="chip" data-c="' + c + '">' + c + '</button>'; }).join('');
+$('icats').addEventListener('click', function (e) { var b = e.target.closest('[data-c]'); if (!b) return; iconCat = b.getAttribute('data-c'); renderIcons(); });
+$('i-q').addEventListener('input', renderIcons);
+function renderIcons() {
+  var q = $('i-q').value.trim().toLowerCase();
+  Array.prototype.forEach.call($('icats').children, function (b) { b.classList.toggle('on', b.getAttribute('data-c') === iconCat); });
+  var list = ICONS.filter(function (i) { return (iconCat === 'All' || i[3] === iconCat) && (!q || (i[0] + ' ' + i[1] + ' ' + i[3]).toLowerCase().indexOf(q) > -1); });
+  $('icons').innerHTML = '<button type="button" class="ibtn none' + (!S.icon ? ' on' : '') + '" data-i="" data-s="s" title="No icon" role="option" aria-selected="' + !S.icon + '">None</button>' +
+    list.map(function (i) {
+      var on = S.icon === i[0] && S.iconSt === i[2];
+      return '<button type="button" class="ibtn' + (on ? ' on' : '') + '" data-i="' + i[0] + '" data-s="' + i[2] + '" title="' + esc(i[1]) + '" role="option" aria-selected="' + on + '" aria-label="' + esc(i[1]) + '"><i class="' + (i[2] === 'b' ? 'fa-brands' : 'fa-solid') + ' fa-' + i[0] + '"></i></button>';
+    }).join('') + (list.length ? '' : '<div class="iempty">No icons match “' + esc(q) + '”.</div>');
+}
+$('icons').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-i]'); if (!b) return;
+  S.icon = b.getAttribute('data-i'); S.iconSt = b.getAttribute('data-s');
+  Array.prototype.forEach.call($('icons').querySelectorAll('.ibtn'), function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); });
+  schedule();
+});
+function iconStyleOf(name) { for (var i = 0; i < ICONS.length; i++) if (ICONS[i][0] === name) return ICONS[i][2]; return 's'; }
+
+/* presets */
+var pcat = 'sections';
+$('pcats').innerHTML = Object.keys(PRESETS).map(function (k) { return '<button type="button" data-v="' + k + '" role="tab"><i class="fa-solid ' + PRESETS[k].icon + '"></i>' + PRESETS[k].name + '</button>'; }).join('');
+segs('pcats', null, function (v) { pcat = v; renderPresets(); });
+function renderPresets() {
+  segOn('pcats', pcat);
+  $('presets').innerHTML = PRESETS[pcat].list.map(function (p, i) {
+    var st = iconStyleOf(p[3]);
+    return '<button type="button" class="pbtn" data-n="' + i + '" title="' + esc(p[1] + (p[2] ? ' — ' + p[2] : '')) + '"><i class="' + (st === 'b' ? 'fa-brands' : 'fa-solid') + ' fa-' + p[3] + '"></i><span>' + esc(p[0]) + '</span></button>';
+  }).join('');
+}
+$('presets').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-n]'); if (!b) return;
+  var p = PRESETS[pcat].list[+b.getAttribute('data-n')];
+  S.main = p[1]; S.sub = p[2] || ''; S.icon = p[3] || ''; S.iconSt = iconStyleOf(p[3]);
+  if (S.icon && S.iplace === 'above' && S.h <= S.w * .6) S.iplace = 'left';
+  var useStyle = $('pstyle').checked;
+  if (p[4] && (useStyle || pcat === 'badges')) applySize(p[4]);
+  if (useStyle) { if (p[5]) { S.pal = p[5]; S.ca = ''; } if (p[6]) S.pat = p[6]; }
+  sync(); schedule(); thumbs();
+});
+
+/* main actions */
+function exportCanvas(state, scale) { var c = document.createElement('canvas'); render(c, state || S, scale || exportScale); return c; }
+function slug(s) { return (s.main || 'banner').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'banner'; }
+function download(c, name) {
+  c.toBlob(function (b) {
+    if (!b) return toast('Could not make the image.');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }, 'image/png');
+}
+$('dl').addEventListener('click', function () { download(exportCanvas(), slug(S) + (exportScale > 1 ? '@' + exportScale + 'x' : '') + '.png'); toast('Downloading ' + (S.w * exportScale) + ' × ' + (S.h * exportScale) + ' PNG'); });
+$('copy').addEventListener('click', function () {
+  if (!navigator.clipboard || !window.ClipboardItem) return toast('Copying images is not supported here. Use Download instead.');
+  var c = exportCanvas();
+  try {
+    navigator.clipboard.write([new ClipboardItem({ 'image/png': new Promise(function (res) { c.toBlob(res, 'image/png'); }) })])
+      .then(function () { toast('Image copied. Paste it anywhere.'); }, function () { toast('Copy was blocked. Use Download instead.'); });
+  } catch (e) { toast('Copy was blocked. Use Download instead.'); }
+});
+$('link').addEventListener('click', function () {
+  var u = location.href.split('#')[0] + '#d=' + toHash(S);
+  history.replaceState(null, '', u);
+  (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast('Link copied'); }, function () { toast('Link is in the address bar. Copy it from there.'); });
+});
+$('reset').addEventListener('click', function () { S = fresh(); exportScale = 2; segOn('scale', 2); history.replaceState(null, '', location.href.split('#')[0]); sync(); schedule(); thumbs(); toast('Reset to the default banner'); });
+$('shuffle').addEventListener('click', function () {
+  var pick = function (a) { return a[(Math.random() * a.length) | 0]; };
+  var darkPals = PALETTES.filter(function (p) { return lum(p[3]) < .2; });
+  S.pal = pick(darkPals)[0]; S.ca = '';
+  S.pat = pick(PATTERNS.slice(1))[0]; S.pk = pick([80, 100, 100, 140]); S.seed = (Math.random() * 1e6) | 0;
+  S.grad = pick(['v', 'v', 'h', 'd', 'r']); S.stripe = pick(['none', 'none', 'left', 'bottom', 'top']);
+  S.border = pick(['glass', 'glass', 'accent', 'double']); S.pfade = pick(['none', 'none', 'center', 'left', 'right']);
+  S.istyle = pick(['plain', 'chip', 'ring']); S.icolor = pick(['text', 'accent']); S.tfill = pick(['auto', 'auto', 'auto', 'fade', 'metal']);
+  S.fx.glow = Math.random() < .25 ? 1 : 0; S.fx.shine = Math.random() < .3 ? 1 : 0; S.fx.vignette = Math.random() < .3 ? 1 : 0;
+  sync(); schedule(); thumbs();
+});
+
+/* library */
+function lib() { return store.get(LS_LIB, []); }
+function renderLib() {
+  var L = lib();
+  $('l-all').disabled = $('l-clear').disabled = !L.length;
+  if (!L.length) { $('lib').innerHTML = '<div class="empty-l">Banners you save appear here, so you can come back and make matching ones later.</div>'; return; }
+  $('lib').innerHTML = '<div class="lgrid">' + L.map(function (e, i) {
+    return '<div class="litem"><img src="' + e.thumb + '" alt="' + esc(e.state.main) + '" data-load="' + i + '" title="Open in the editor"><div class="lr"><span class="ln">' + esc(e.state.main || 'Untitled') + '</span>' +
+      '<button type="button" data-load="' + i + '" title="Edit"><i class="fa-solid fa-pen"></i></button><button type="button" data-dl="' + i + '" title="Download"><i class="fa-solid fa-download"></i></button><button type="button" data-del="' + i + '" title="Delete"><i class="fa-regular fa-trash-can"></i></button></div></div>';
+  }).join('') + '</div>';
+}
+$('save').addEventListener('click', function () {
+  var L = lib(), c = document.createElement('canvas'), sc = Math.min(1, 480 / S.w, 240 / S.h);
+  render(c, S, sc);
+  L.unshift({ state: JSON.parse(JSON.stringify(S)), thumb: c.toDataURL('image/png'), at: Date.now() });
+  if (L.length > 40) L.length = 40;
+  if (!store.set(LS_LIB, L)) return toast('Could not save: browser storage is full.');
+  renderLib(); toast('Saved to My banners');
+});
+$('lib').addEventListener('click', function (e) {
+  var t = e.target.closest('[data-load],[data-dl],[data-del]'); if (!t) return; var L = lib();
+  if (t.hasAttribute('data-load')) { S = normalize(L[+t.getAttribute('data-load')].state); sync(); schedule(); thumbs(); window.scrollTo({ top: 0, behavior: 'smooth' }); toast('Opened in the editor'); }
+  else if (t.hasAttribute('data-dl')) { var st = normalize(L[+t.getAttribute('data-dl')].state); download(exportCanvas(st), slug(st) + '@' + exportScale + 'x.png'); }
+  else { L.splice(+t.getAttribute('data-del'), 1); store.set(LS_LIB, L); renderLib(); }
+});
+$('l-clear').addEventListener('click', function () { if (confirm('Delete all saved banners from this browser?')) { store.set(LS_LIB, []); renderLib(); } });
+$('l-all').addEventListener('click', function () {
+  lib().forEach(function (e, i) { setTimeout(function () { var st = normalize(e.state); download(exportCanvas(st), (i + 1) + '-' + slug(st) + '@' + exportScale + 'x.png'); }, i * 350); });
+});
+
+/* sync controls from state */
+function sync() {
+  if (document.activeElement !== $('t-main')) $('t-main').value = S.main;
+  if (document.activeElement !== $('t-sub')) $('t-sub').value = S.sub;
+  $('fsize').value = S.size; $('fsize-o').textContent = S.size + 'px';
+  $('fsize').max = Math.max(160, S.size);
+  $('track').value = S.track; $('track-o').textContent = (S.track / 100).toFixed(2) + 'em';
+  $('radius').value = S.radius; $('radius-o').textContent = S.radius + 'px'; $('radius').max = Math.max(60, Math.round(Math.min(S.w, S.h) / 2));
+  $('pk').value = S.pk; $('pk-o').textContent = S.pk + '%';
+  $('caps').checked = S.caps; $('fit').checked = S.fit; $('pfade').value = S.pfade; $('font').value = S.font;
+  if (document.activeElement !== $('w')) $('w').value = S.w;
+  if (document.activeElement !== $('h')) $('h').value = S.h;
+  syncSize();
+  segOn('iplace', S.iplace); segOn('istyle', S.istyle); segOn('icolor', S.icolor); segOn('grad', S.grad); segOn('align', S.align);
+  segOn('stripe', S.stripe); segOn('border', S.border); segOn('weight', S.weight); segOn('tfill', S.tfill);
+  Array.prototype.forEach.call($('fx').children, function (b) { var on = !!S.fx[b.getAttribute('data-fx')]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  var col = colors(S);
+  Array.prototype.forEach.call($('pal').children, function (b) { b.classList.toggle('on', b.getAttribute('data-p') === S.pal); });
+  var p = PAL[S.pal];
+  $('palname').innerHTML = S.pal === 'custom' ? '<b>Custom</b> · pick your own colors below' : '<b>' + esc(p[1]) + '</b>' + (col.light ? ' · light background, dark text' : '');
+  $('c1').value = col.c1; $('c2').value = col.c2; $('ca').value = col.ac;
+  $('ca-auto').style.visibility = S.ca ? 'visible' : 'hidden';
+  Array.prototype.forEach.call($('pats').querySelectorAll('.ptile'), function (b) { b.classList.toggle('on', b.getAttribute('data-pt') === S.pat); });
+  $('reseed').disabled = ['aurora', 'bokeh', 'lowpoly', 'speed', 'stars'].indexOf(S.pat) < 0 && !S.fx.grain;
+  renderIcons();
+}
+
+/* boot */
+renderPresets(); sync(); renderLib(); draw(); thumbs();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { glyphCache = {}; draw(); });
+window.addEventListener('load', function () { glyphCache = {}; draw(); });
+window.addEventListener('hashchange', function () { var h = fromHash(); if (h) { S = normalize(h); sync(); schedule(); thumbs(); } });
+window.__banner = { render: render, state: function () { return S; }, PATTERNS: PATTERNS, PRESETS: PRESETS, ICONS: ICONS, glyph: glyph };
+})();
+</script>
+</body>
+</html>
