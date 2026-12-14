@@ -212,7 +212,7 @@ html,body{margin:0;padding:0}body{justify-content:flex-start}.header-wrap{order:
 
                 <div class="relative grid grid-cols-2 gap-3">
                     <div class="tile"><div class="tile-label">Wind chill</div><div class="tile-value num" id="wind-chill">--°F</div></div>
-                    <div class="tile"><div class="tile-label">Snow accumulation</div><div class="tile-value num" id="snow-accum">0.0 in</div></div>
+                    <div class="tile"><div class="tile-label">Snow before buses</div><div class="tile-value num" id="snow-accum">0.0 in</div></div>
                 </div>
             </section>
 
@@ -220,7 +220,7 @@ html,body{margin:0;padding:0}body{justify-content:flex-start}.header-wrap{order:
             <section class="card rise lg:col-span-4 flex flex-col gap-6">
                 <div class="card-title" style="margin-bottom:0">
                     <span class="eyebrow"><i class="fa-solid fa-chart-simple"></i>Delay &amp; closure outlook</span>
-                    <span class="text-[11px] font-medium" style="color:var(--text-3)" id="model-accuracy-badge">Open-Meteo v2</span>
+                    <span class="text-[11px] font-medium" style="color:var(--text-3)" id="model-accuracy-badge">Next school day</span>
                 </div>
 
                 <div>
@@ -308,26 +308,235 @@ html,body{margin:0;padding:0}body{justify-content:flex-start}.header-wrap{order:
 
     <!-- ══════════════ ENGINE LOGIC ══════════════ -->
     <script>
-        /* Threshold Rules & Codes */
-        const THRESHOLDS = { 
-            SNOW_DELAY: 2.0,
-            SNOW_CLOSE: 5.5,   
-            ICE_CLOSE: 0.8,      
-            CHILL_DELAY: -12.0,
-            CHILL_CLOSE: -22.0,
-            WIND_CRITICAL: 35.0,
-            VIS_BAD: 1.5,
-            VIS_ZERO: 0.5
+        /* ENGINE START ══════════════════════════════════════════════════
+           SCHOOL-MORNING RISK MODEL
+           A delay or closure is decided early in the morning from what the roads
+           and bus stops will be like between about 6 and 8:30 AM. So the model:
+             1. finds the next school morning (skips weekends and listed days off),
+             2. reads every hour from noon the day before through 8 AM,
+             3. weights each hour by how much it can still hurt the commute
+                (snow at 4 AM counts more than snow at 2 PM the day before, which
+                crews have time to plow and salt),
+             4. turns each hazard into log-odds and adds them, so hazards stack
+                (2" of snow at 5°F plus wind is worse than 2" at 30°F),
+             5. maps the totals through logistic curves into two probabilities:
+                any disruption, and closure / e-learning. Delay = the difference.
+           The coefficients are reasoned estimates for northern Indiana, not fitted
+           to NACS history. To recalibrate, change MODEL and FOG_STEPS.
+           ══════════════════════════════════════════════════════════════════ */
+
+        const SCHOOL = {
+            busHour: 7,                     // the morning hour the model centres on
+            rolloverMinutes: 7 * 60 + 30,   // after 7:30 AM local, look at the next school day
+            noSchoolDates: [                // 'YYYY-MM-DD': add breaks and holidays so they're skipped
+            ]
         };
 
-        const WEATHER_CODES = { 
-            SNOW: [71, 73, 75, 77, 85, 86], 
-            ICE: [66, 67, 56, 57], 
-            RAIN: [61, 63, 65, 80, 81, 82],
+        // Log-odds contributions. "base" is the score on a calm, dry morning.
+        const MODEL = {
+            delay: { base: -4.2, snowPerIn: 1.8,  rate: 2.5, rateFrom: 0.25, rateCap: 2.5,
+                     iceStep: 3.5, icePerIn: 25, iceCap: 8, blackIce: 2.6,
+                     chillFrom: -5, chillPerDeg: 0.42, drift: 1.6 },
+            close: { base: -6.2, snowPerIn: 1.0, rate: 1.6, rateFrom: 0.5, rateCap: 2.0,
+                     iceStep: 2.6, icePerIn: 30, iceCap: 9, blackIce: 0.9,
+                     chillFrom: -11, chillPerDeg: 0.5, drift: 1.3 }
+        };
+        // Visibility held for 2+ hours (miles) → [below, delay log-odds, close log-odds]
+        const FOG_STEPS = [[0.25, 3.2, 0.4], [0.5, 2.2, 0], [1.0, 1.0, 0], [1.5, 0.4, 0]];
+
+        const WEATHER_CODES = {
+            SNOW: [71, 73, 75, 77, 85, 86],
+            ICE: [56, 57, 66, 67],
+            RAIN: [51, 53, 55, 61, 63, 65, 80, 81, 82],
+            STORM: [95, 96, 99],
             FOG: [45, 48]
         };
 
-        let globalWeatherData = null;
+        const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+        const sigmoid = z => 1 / (1 + Math.exp(-z));
+        const num = (v, d = 0) => (typeof v === 'number' && isFinite(v)) ? v : d;
+
+        // Open-Meteo reports units in hourly_units; convert instead of assuming.
+        function toInches(v, unit) {
+            v = num(v); unit = String(unit || '').toLowerCase();
+            if (unit === 'mm') return v / 25.4;
+            if (unit === 'cm') return v / 2.54;
+            if (unit === 'm') return v * 39.3701;
+            if (unit === 'ft') return v * 12;
+            return v;
+        }
+        function toMiles(v, unit) {
+            if (typeof v !== 'number' || !isFinite(v)) return null;
+            unit = String(unit || '').toLowerCase();
+            if (unit === 'ft') return v / 5280;
+            if (unit === 'km') return v * 0.621371;
+            if (unit === 'mi') return v;
+            return v / 1609.34;
+        }
+
+        // NWS wind chill (°F, mph). Defined only at or below 50°F with wind over 3 mph.
+        function windChill(t, v) {
+            if (t > 50 || v <= 3) return t;
+            const p = Math.pow(v, 0.16);
+            return 35.74 + 0.6215 * t - 35.75 * p + 0.4275 * t * p;
+        }
+
+        // Open-Meteo's snowfall uses a fixed 7:1 snow-to-liquid ratio. Cold air makes
+        // fluffier snow, so rescale: ~8:1 near freezing, ~10:1 at 28°F, up to 16:1 when very cold.
+        function snowRatio(tF) { return clamp(10 + (28 - tF) * 0.3, 8, 16); }
+
+        // Share of falling snow that sticks to pavement.
+        function roadFactor(airF, groundF) {
+            let f = airF <= 31 ? 1 : airF >= 35 ? 0.15 : 1 - (airF - 31) * 0.21;
+            if (groundF != null && groundF > 34) f *= 0.6;
+            return f;
+        }
+
+        function normalizeForecast(raw) {
+            const h = raw.hourly, u = raw.hourly_units || {}, off = num(raw.utc_offset_seconds);
+            const col = k => h[k] || [];
+            const rows = h.time.map((t, i) => {
+                const temp = num(col('temperature_2m')[i], 32);
+                const wind = num(col('wind_speed_10m')[i]);
+                const code = num(col('weather_code')[i]);
+                const snowRaw = toInches(col('snowfall')[i], u.snowfall);
+                const precip = toInches(col('precipitation')[i], u.precipitation);
+                let liquid = toInches(col('rain')[i], u.rain) + toInches(col('showers')[i], u.showers);
+                const iceCode = WEATHER_CODES.ICE.includes(code);
+                if (iceCode) liquid = Math.max(liquid, precip - snowRaw / 7);
+                const soil = col('soil_temperature_0cm')[i];
+                const pop = col('precipitation_probability')[i];
+                let freezing = (liquid > 0 && (temp <= 32 || iceCode)) ? liquid : 0;
+                if (freezing && !iceCode && typeof soil === 'number' && soil > 34) freezing *= 0.5; // warm ground: bridges ice, most roads don't
+                return {
+                    t, local: new Date((t + off) * 1000),   // read with getUTC*() to get the location's wall clock
+                    temp, wind, code,
+                    gust: num(col('wind_gusts_10m')[i], wind),
+                    dir: num(col('wind_direction_10m')[i]),
+                    pop: typeof pop === 'number' ? pop : null,
+                    hum: num(col('relative_humidity_2m')[i]),
+                    pres: num(col('surface_pressure')[i]),
+                    dew: num(col('dew_point_2m')[i]),
+                    cloud: num(col('cloud_cover')[i]),
+                    uv: num(col('uv_index')[i]),
+                    vis: toMiles(col('visibility')[i], u.visibility),
+                    snow: snowRaw / 7 * snowRatio(temp),
+                    liquid, freezing,
+                    depth: toInches(col('snow_depth')[i], u.snow_depth),
+                    soil: typeof soil === 'number' ? soil : null,
+                    chill: windChill(temp, wind)
+                };
+            });
+            return { rows, offset: off };
+        }
+
+        function indexAt(rows, t) {
+            let idx = 0;
+            for (let i = 0; i < rows.length; i++) { if (rows[i].t <= t) idx = i; else break; }
+            return idx;
+        }
+
+        // Next morning with school, in the location's time zone.
+        function nextSchoolMorning(off, nowSec) {
+            const nl = new Date((nowSec + off) * 1000);
+            const d = new Date(Date.UTC(nl.getUTCFullYear(), nl.getUTCMonth(), nl.getUTCDate()));
+            if (nl.getUTCHours() * 60 + nl.getUTCMinutes() >= SCHOOL.rolloverMinutes) d.setUTCDate(d.getUTCDate() + 1);
+            for (let k = 0; k < 21; k++) {
+                const dow = d.getUTCDay(), iso = d.toISOString().slice(0, 10);
+                if (dow !== 0 && dow !== 6 && !SCHOOL.noSchoolDates.includes(iso)) break;
+                d.setUTCDate(d.getUTCDate() + 1);
+            }
+            return { date: d, anchor: d.getTime() / 1000 + SCHOOL.busHour * 3600 - off };
+        }
+
+        function assessMorning(rows, anchor, nowSec) {
+            const H = 3600;
+            const span = (a, b) => rows.filter(r => r.t >= anchor + a * H && r.t <= anchor + b * H);
+            const commute = span(-2, 1);              // 5–8 AM: roads while buses run
+            if (commute.length < 3) return null;      // forecast doesn't reach that morning
+            const lead = span(-19, 1);                // noon the day before → 8 AM
+            const busStop = span(-1, 1);              // 6–8 AM: kids waiting outside
+            const overnight = span(-6, 1);            // 1–8 AM
+
+            // Forecast hours count in proportion to their precipitation chance; past hours already happened.
+            const sure = r => r.t <= nowSec ? 1 : 0.45 + 0.55 * (r.pop == null ? 100 : r.pop) / 100;
+            const snowW = hb => hb <= 4 ? 1 : hb <= 9 ? 0.85 : hb <= 13 ? 0.55 : 0.3;
+            const iceW  = hb => hb <= 4 ? 1 : hb <= 9 ? 0.9  : hb <= 13 ? 0.7  : 0.5;
+
+            let snowTotal = 0, snowLate = 0, snowSticks = 0, snowEff = 0, iceTotal = 0, iceEff = 0;
+            for (const r of lead) {
+                const hb = (anchor - r.t) / H, stick = roadFactor(r.temp, r.soil);
+                snowTotal += r.snow;
+                snowSticks += r.snow * stick;
+                if (hb <= 9) snowLate += r.snow;
+                snowEff += r.snow * stick * snowW(hb) * sure(r);
+                iceTotal += r.freezing;
+                iceEff += r.freezing * iceW(hb) * sure(r);
+            }
+
+            const tMin = Math.min(...overnight.map(r => r.temp));
+            const saltMult = tMin < 5 ? 1.3 : tMin < 15 ? 1.15 : 1;     // road salt stops working well in deep cold
+            const S = snowEff * saltMult;
+            const rate = Math.max(0, ...commute.map(r => r.snow * roadFactor(r.temp, r.soil) * sure(r)));
+            const wc = Math.min(...busStop.map(r => r.chill));
+            const vis = commute.map(r => r.vis).filter(v => v != null).sort((a, b) => a - b);
+            const visHeld = vis.length ? vis[Math.min(1, vis.length - 1)] : null;   // 2nd-lowest = held for 2+ hours
+
+            // Black ice: rain on above-freezing roads in the evening, then a freeze by morning
+            const wet = span(-18, -3).reduce((s, r) => s + (r.temp > 32 ? r.liquid : 0), 0);
+            const commuteMin = Math.min(...commute.map(r => r.temp));
+            const blackIce = commuteMin <= 30 ? clamp(wet / 0.1, 0, 1) : 0;
+
+            // Blowing and drifting: strong gusts over fresh or dry snow (open county roads)
+            const gust = Math.max(...overnight.map(r => r.gust));
+            const fresh = span(-24, 0).reduce((s, r) => s + r.snow, 0);
+            const depth = (rows[indexAt(rows, anchor)] || {}).depth || 0;
+            let loose = clamp(fresh / 3, 0, 1);
+            if (depth >= 2 && tMin <= 25) loose = Math.max(loose, 0.6);
+            if (tMin > 30) loose *= 0.3;                                  // wet snow packs instead of blowing
+            const drift = clamp((gust - 25) / 10, 0, 3) * loose;
+
+            const D = MODEL.delay, C = MODEL.close, terms = [];
+            const add = (name, detail, d, c) => { if (d >= 0.05 || c >= 0.05) terms.push({ name, detail, d, c }); };
+
+            if (snowTotal >= 0.1) {
+                let detail = `${snowTotal.toFixed(1)}″ by 8 AM, ${snowLate.toFixed(1)}″ after 10 PM`;
+                if (snowSticks < snowTotal * 0.5) detail += ' · roads mostly too warm to hold it';
+                else if (saltMult > 1) detail += ` · salt works poorly at ${Math.round(tMin)}°F`;
+                add('Snow accumulation', detail, D.snowPerIn * S, C.snowPerIn * S);
+            }
+            if (rate > D.rateFrom) add('Heavy snow during commute', `Up to ${rate.toFixed(2)}″ an hour, 5–8 AM`,
+                Math.min(D.rateCap, D.rate * (rate - D.rateFrom)), Math.min(C.rateCap, C.rate * Math.max(0, rate - C.rateFrom)));
+            if (iceTotal >= 0.005) {
+                const ramp = clamp(iceEff / 0.02, 0, 1);
+                add('Freezing rain / ice', `${iceTotal.toFixed(2)}″ of freezing rain by 8 AM`,
+                    Math.min(D.iceCap, ramp * D.iceStep + D.icePerIn * iceEff), Math.min(C.iceCap, ramp * C.iceStep + C.icePerIn * iceEff));
+            }
+            if (blackIce > 0.05) add('Black ice', `Wet roads refreeze, ${Math.round(commuteMin)}°F by 5–8 AM`, D.blackIce * blackIce, C.blackIce * blackIce);
+            if (wc < D.chillFrom) add('Extreme wind chill', `${Math.round(wc)}°F at bus stops, 6–8 AM`,
+                D.chillPerDeg * (D.chillFrom - wc), C.chillPerDeg * Math.max(0, C.chillFrom - wc));
+            if (visHeld != null) {
+                const step = FOG_STEPS.find(s => visHeld < s[0]);
+                if (step) add('Low visibility', `${visHeld.toFixed(2)} mi for 2+ hours, 5–8 AM`, step[1], step[2]);
+            }
+            if (drift > 0.05) add('Blowing & drifting snow', `Gusts to ${Math.round(gust)} mph over loose snow`, D.drift * drift, C.drift * drift);
+
+            // Further out, forecasts are less certain, so pull toward a normal day.
+            const leadH = (anchor - 2 * H - nowSec) / H;
+            const shrink = clamp(1 - (leadH - 18) / 110, 0.6, 1);
+            const sum = k => terms.reduce((s, x) => s + x[k], 0);
+            const pClose = sigmoid(C.base + sum('c') * shrink);
+            const pAny = Math.max(sigmoid(D.base + sum('d') * shrink), pClose);
+            return {
+                pClose, pAny, pDelay: pAny - pClose,
+                terms: terms.sort((a, b) => b.d - a.d),
+                snowTotal, wc, leadH,
+                confidence: leadH <= 18 ? 'High' : leadH <= 42 ? 'Medium' : 'Low'
+            };
+        }
+        /* ENGINE END ════════════════════════════════════════════════════ */
+
+        let forecast = null;
         let isSimulationCommuteMode = false;
 
         function getCardinalDirection(deg) {
@@ -337,35 +546,42 @@ html,body{margin:0;padding:0}body{justify-content:flex-start}.header-wrap{order:
 
         function getWeatherDescription(code) {
             if (code === 0) return "Clear & Fair";
-            if (code <= 3) return "Partly Cloudy";
+            if (code <= 2) return "Partly Cloudy";
+            if (code === 3) return "Overcast";
             if (WEATHER_CODES.SNOW.includes(code)) return "Snowfall & Flurries";
             if (WEATHER_CODES.ICE.includes(code)) return "Freezing Rain / Sleet";
             if (WEATHER_CODES.RAIN.includes(code)) return "Rain Showers";
-            if (WEATHER_CODES.FOG.includes(code)) return "Dense Fog Advisory";
+            if (WEATHER_CODES.STORM.includes(code)) return "Thunderstorms";
+            if (WEATHER_CODES.FOG.includes(code)) return "Dense Fog";
             return "Overcast";
         }
 
         function getWeatherIcon(code) {
             if (code === 0) return "fa-sun";
-            if (code <= 3) return "fa-cloud-sun";
+            if (code <= 2) return "fa-cloud-sun";
             if (WEATHER_CODES.SNOW.includes(code)) return "fa-snowflake";
             if (WEATHER_CODES.ICE.includes(code)) return "fa-icicles";
             if (WEATHER_CODES.RAIN.includes(code)) return "fa-cloud-showers-heavy";
+            if (WEATHER_CODES.STORM.includes(code)) return "fa-cloud-bolt";
             if (WEATHER_CODES.FOG.includes(code)) return "fa-smog";
             return "fa-cloud";
         }
+
+        const fmtHour = d => { const h = d.getUTCHours(); return `${h % 12 || 12} ${h >= 12 ? 'PM' : 'AM'}`; };
+        const dayLabel = d => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
 
         function showToast(msg, type = 'info') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
             toast.className = `toast t-${type}`;
             const icon = type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info';
-            toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${msg}</span>`;
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i><span></span>`;
+            toast.querySelector('span').textContent = msg;
             container.appendChild(toast);
             setTimeout(() => { toast.classList.add('opacity-0'); setTimeout(() => toast.remove(), 300); }, 3000);
         }
 
-        async function fetchWeatherData() {
+        async function fetchWeatherData(silent = false) {
             const zip = document.getElementById('zip-input').value.trim();
             if (!/^\d{5}$/.test(zip)) {
                 showToast('Please enter a valid 5-digit US ZIP code.', 'error');
@@ -373,42 +589,39 @@ html,body{margin:0;padding:0}body{justify-content:flex-start}.header-wrap{order:
             }
 
             try {
-                // Geo lookup
                 const geoRes = await fetch(`https://api.zippopotam.us/us/${zip}`);
                 if (!geoRes.ok) throw new Error("ZIP not found");
                 const geoData = await geoRes.json();
                 const place = geoData.places[0];
                 const placeName = `${place['place name']}, ${place['state abbreviation']}`;
-                
                 document.getElementById('location-name').textContent = placeName;
 
-                // Open-Meteo Weather Call
-                const url = `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&hourly=temperature_2m,apparent_temperature,snowfall,weather_code,wind_speed_10m,wind_direction_10m,precipitation_probability,relative_humidity_2m,surface_pressure,visibility,cloud_cover,uv_index,dew_point_2m&daily=snowfall_sum&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&length_unit=imperial&timezone=auto&forecast_days=3`;
-                
-                const weatherRes = await fetch(url);
-                globalWeatherData = await weatherRes.json();
-                
-                renderDashboard();
-                showToast(`Weather data updated for ${placeName}`, 'success');
+                // past_days=1 keeps last evening's weather when the target is this morning;
+                // forecast_days=6 reaches Monday from a Friday afternoon.
+                const hourly = 'temperature_2m,precipitation,rain,showers,snowfall,snow_depth,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation_probability,relative_humidity_2m,surface_pressure,visibility,cloud_cover,uv_index,dew_point_2m,soil_temperature_0cm';
+                const url = `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&hourly=${hourly}&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto&timeformat=unixtime&past_days=1&forecast_days=6`;
 
-            } catch(err) {
+                const weatherRes = await fetch(url);
+                if (!weatherRes.ok) throw new Error('Forecast request failed');
+                const raw = await weatherRes.json();
+                if (!raw.hourly || !raw.hourly.time) throw new Error('Forecast missing hourly data');
+                forecast = normalizeForecast(raw);
+
+                renderDashboard();
+                if (!silent) showToast(`Weather data updated for ${placeName}`, 'success');
+            } catch (err) {
                 console.error(err);
-                showToast('Failed to retrieve location weather telemetry.', 'error');
+                if (!silent) showToast('Failed to retrieve location weather telemetry.', 'error');
             }
         }
 
         function setSimulationMode(isCommute) {
             isSimulationCommuteMode = isCommute;
-            const btnLive = document.getElementById('btn-mode-live');
-            const btnCommute = document.getElementById('btn-mode-commute');
-            const feedLabel = document.getElementById('feed-mode-label');
-
-            btnCommute.classList.toggle('is-on', isCommute);
-            btnLive.classList.toggle('is-on', !isCommute);
+            document.getElementById('btn-mode-commute').classList.toggle('is-on', isCommute);
+            document.getElementById('btn-mode-live').classList.toggle('is-on', !isCommute);
             document.getElementById('hero-card').classList.toggle('is-commute', isCommute);
-            feedLabel.textContent = isCommute ? "7:00 AM Commute" : "Live Conditions";
-            document.getElementById('view-hint').textContent = isCommute ? "Showing the forecast for tomorrow at 7:00 AM, when buses start rolling." : "Showing conditions right now.";
-
+            document.getElementById('feed-mode-label').textContent = isCommute ? "7:00 AM Commute" : "Live Conditions";
+            if (!forecast) document.getElementById('view-hint').textContent = isCommute ? "Showing the next school morning at 7:00 AM." : "Showing conditions right now.";
             renderDashboard();
         }
 
@@ -417,175 +630,101 @@ html,body{margin:0;padding:0}body{justify-content:flex-start}.header-wrap{order:
         }
 
         function renderDashboard() {
-            if (!globalWeatherData) return;
+            if (!forecast) return;
 
-            const data = globalWeatherData;
-            const h = data.hourly;
-            const now = new Date();
-            let targetIdx = 0;
+            const nowSec = Date.now() / 1000;
+            const rows = forecast.rows;
+            const morning = nextSchoolMorning(forecast.offset, nowSec);
+            const day = dayLabel(morning.date);
+            const risk = assessMorning(rows, morning.anchor, nowSec);
+            const idx = indexAt(rows, isSimulationCommuteMode ? morning.anchor : nowSec);
+            const cur = rows[idx];
 
-            if (isSimulationCommuteMode) {
-                const tom = new Date();
-                tom.setDate(tom.getDate() + 1);
-                tom.setHours(7, 0, 0, 0);
-                targetIdx = h.time.findIndex(t => new Date(t) >= tom);
-                if (targetIdx === -1) targetIdx = 0;
-            } else {
-                targetIdx = h.time.findIndex(t => new Date(t) >= now);
-                if (targetIdx === -1) targetIdx = 0;
-            }
+            document.getElementById('view-hint').textContent = isSimulationCommuteMode
+                ? `Showing the forecast for ${day} at 7:00 AM, when buses start rolling.`
+                : `Showing conditions right now. The outlook is for ${day}.`;
 
-            const current = {
-                temp: h.temperature_2m[targetIdx],
-                chill: h.apparent_temperature[targetIdx],
-                code: h.weather_code[targetIdx],
-                wind: h.wind_speed_10m[targetIdx],
-                dir: h.wind_direction_10m[targetIdx],
-                precip: h.precipitation_probability[targetIdx],
-                hum: h.relative_humidity_2m[targetIdx],
-                pres: h.surface_pressure[targetIdx],
-                dew: h.dew_point_2m[targetIdx],
-                vis: (h.visibility[targetIdx] / 1609.34).toFixed(1),
-                cloud: h.cloud_cover[targetIdx],
-                uv: h.uv_index[targetIdx],
-                timeStr: h.time[targetIdx] ? h.time[targetIdx].split('T')[1].substring(0,5) : '--:--'
-            };
+            // Hero
+            document.getElementById('weather-desc').textContent = getWeatherDescription(cur.code);
+            document.getElementById('hero-bg-icon').innerHTML = `<i class="fa-solid ${getWeatherIcon(cur.code)}"></i>`;
+            document.getElementById('main-temp').textContent = Math.round(cur.temp);
+            document.getElementById('wind-chill').textContent = Math.round(cur.chill) + "°F";
+            document.getElementById('snow-accum').textContent = (risk ? risk.snowTotal : 0).toFixed(1) + " in";
+            document.getElementById('time-stamp').textContent = isSimulationCommuteMode
+                ? `${cur.local.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' })} ${fmtHour(cur.local)}`
+                : fmtHour(cur.local);
 
-            // Snow Calculation
-            let snowSum = 0;
-            if (isSimulationCommuteMode) {
-                let start = h.time.findIndex(t => new Date(t) >= now);
-                for (let i = start; i <= targetIdx; i++) {
-                    if (h.snowfall[i]) snowSum += h.snowfall[i];
-                }
-            } else {
-                snowSum = data.daily.snowfall_sum[0] || 0;
-            }
+            // Conditions strip
+            document.getElementById('m-wind').textContent = Math.round(cur.wind) + " mph";
+            document.getElementById('m-dir').textContent = getCardinalDirection(cur.dir);
+            document.getElementById('m-precip').textContent = (cur.pop == null ? '--' : cur.pop) + "%";
+            document.getElementById('m-hum').textContent = Math.round(cur.hum) + "%";
+            document.getElementById('m-pres').textContent = Math.round(cur.pres) + " hPa";
+            document.getElementById('m-dew').textContent = Math.round(cur.dew) + "°F";
+            document.getElementById('m-vis').textContent = cur.vis == null ? '--' : (cur.vis >= 10 ? '10+ mi' : cur.vis.toFixed(1) + " mi");
+            document.getElementById('m-cloud').textContent = Math.round(cur.cloud) + "%";
+            document.getElementById('m-uv').textContent = cur.uv.toFixed(1).replace(/\.0$/, '');
 
-            // Populate Hero
-            document.getElementById('weather-desc').textContent = getWeatherDescription(current.code);
-            document.getElementById('hero-bg-icon').innerHTML = `<i class="fa-solid ${getWeatherIcon(current.code)}"></i>`;
-            document.getElementById('main-temp').textContent = Math.round(current.temp);
-            document.getElementById('wind-chill').textContent = Math.round(current.chill) + "°F";
-            document.getElementById('snow-accum').textContent = snowSum.toFixed(1) + " in";
-            document.getElementById('time-stamp').textContent = current.timeStr;
-
-            // Populate Grid Matrix
-            document.getElementById('m-wind').textContent = Math.round(current.wind) + " mph";
-            document.getElementById('m-dir').textContent = getCardinalDirection(current.dir);
-            document.getElementById('m-precip').textContent = current.precip + "%";
-            document.getElementById('m-hum').textContent = current.hum + "%";
-            document.getElementById('m-pres').textContent = Math.round(current.pres) + " hPa";
-            document.getElementById('m-dew').textContent = Math.round(current.dew) + "°F";
-            document.getElementById('m-vis').textContent = current.vis + " mi";
-            document.getElementById('m-cloud').textContent = current.cloud + "%";
-            document.getElementById('m-uv').textContent = current.uv;
-
-            // --- RISK ENGINE CALCULATIONS ---
-            let delayScore = 0;
-            let closeScore = 0;
-            const factorList = [];
-
-            // 1. Snow Risk Vector
-            const snowMod = (current.temp > 28 && current.temp < 34) ? 1.3 : 1.0;
-            if (snowSum > 0.1) {
-                const snowDelayPt = Math.min(50, (snowSum / THRESHOLDS.SNOW_DELAY) * 50 * snowMod);
-                const snowClosePt = Math.min(60, (snowSum / THRESHOLDS.SNOW_CLOSE) * 60 * snowMod);
-                delayScore += snowDelayPt;
-                closeScore += snowClosePt;
-                factorList.push({ name: 'Snow Accumulation', risk: snowSum > 3 ? 'High' : 'Moderate', detail: `${snowSum.toFixed(1)}" snow depth` });
-            }
-
-            // 2. Ice / Freezing Rain
-            if (WEATHER_CODES.ICE.includes(current.code)) {
-                const iceRisk = (current.precip / 100) * 80;
-                delayScore += iceRisk + 25;
-                closeScore += iceRisk + 20;
-                factorList.push({ name: 'Freezing Rain / Ice', risk: 'Critical', detail: 'Slick road conditions' });
-            }
-
-            // 3. Wind Chill Danger
-            if (current.chill < THRESHOLDS.CHILL_DELAY) {
-                const chillDiff = Math.abs(current.chill - THRESHOLDS.CHILL_DELAY);
-                delayScore += chillDiff * 4;
-                if (current.chill < THRESHOLDS.CHILL_CLOSE) closeScore += chillDiff * 6;
-                factorList.push({ name: 'Extreme Wind Chill', risk: current.chill < -20 ? 'Critical' : 'High', detail: `${Math.round(current.chill)}°F apparent temp` });
-            }
-
-            // 4. Visibility Factor
-            if (parseFloat(current.vis) < THRESHOLDS.VIS_BAD) {
-                delayScore += 25;
-                if (parseFloat(current.vis) < THRESHOLDS.VIS_ZERO) closeScore += 30;
-                factorList.push({ name: 'Low Visibility', risk: 'Moderate', detail: `${current.vis} mi sightline` });
-            }
-
-            // 5. High Wind Speeds
-            if (current.wind > 25) {
-                delayScore += (current.wind - 25);
-                factorList.push({ name: 'Strong Wind Gusts', risk: 'Low', detail: `${Math.round(current.wind)} mph sustained` });
-            }
-
-            if (!factorList.length) {
-                factorList.push({ name: 'Road Surface Safety', risk: 'Optimal', detail: 'Clear driving conditions' });
-                factorList.push({ name: 'Thermal Index', risk: 'Optimal', detail: 'Above frost threshold' });
-            }
-
-            const delayPct = Math.min(99, Math.round(delayScore));
-            const closePct = Math.min(99, Math.round(closeScore));
-
+            // Outlook
+            const pct = p => Math.round(clamp(p * 100, 0, 99));
+            const delayPct = risk ? pct(risk.pDelay) : 0;
+            const closePct = risk ? pct(risk.pClose) : 0;
             document.getElementById('delay-prob-val').textContent = delayPct + "%";
             document.getElementById('delay-prob-bar').style.width = delayPct + "%";
             document.getElementById('close-prob-val').textContent = closePct + "%";
             document.getElementById('close-prob-bar').style.width = closePct + "%";
+            document.getElementById('model-accuracy-badge').textContent = risk ? `${day} · ${risk.confidence.toLowerCase()} confidence` : day;
 
-            // Advisory Note Update
-            const advisorySummary = document.getElementById('advisory-summary');
-
-            if (closePct >= 70) {
-                advisorySummary.dataset.tone = 'high';
-                advisorySummary.innerHTML = `<i class="fa-solid fa-triangle-exclamation" style="color:var(--rose)"></i><strong>High Closure Probability:</strong> Severe weather telemetry indicates extreme conditions. Buses may be unable to complete routes safely.`;
-            } else if (delayPct >= 50) {
-                advisorySummary.dataset.tone = 'delay';
-                advisorySummary.innerHTML = `<i class="fa-solid fa-clock" style="color:var(--amber)"></i><strong>Delay Alert:</strong> Significant weather factors present. Carroll High School schedule is likely to shift to the 10:35 AM start.`;
+            const advisory = document.getElementById('advisory-summary');
+            if (!risk) {
+                advisory.dataset.tone = 'clear';
+                advisory.innerHTML = `<i class="fa-solid fa-circle-info" style="color:var(--text-3)"></i><strong>No outlook yet:</strong> The forecast doesn't reach ${day} yet.`;
+            } else if (risk.pClose >= 0.5) {
+                advisory.dataset.tone = 'high';
+                advisory.innerHTML = `<i class="fa-solid fa-triangle-exclamation" style="color:var(--rose)"></i><strong>Closure or e-learning likely for ${day}:</strong> Conditions before and during bus routes look severe.`;
+            } else if (risk.pAny >= 0.5) {
+                advisory.dataset.tone = 'delay';
+                advisory.innerHTML = `<i class="fa-solid fa-clock" style="color:var(--amber)"></i><strong>Delay likely for ${day}:</strong> Carroll High School would start at 10:35 AM.` + (risk.pClose >= 0.2 ? ' A full closure is also possible.' : '');
+            } else if (risk.pAny >= 0.25) {
+                advisory.dataset.tone = 'delay';
+                advisory.innerHTML = `<i class="fa-solid fa-clock" style="color:var(--amber)"></i><strong>Possible delay for ${day}:</strong> Conditions are borderline. Check for an announcement in the morning.`;
             } else {
-                advisorySummary.dataset.tone = 'clear';
-                advisorySummary.innerHTML = `<i class="fa-solid fa-circle-check" style="color:var(--green)"></i><strong>Clear Conditions:</strong> Minimal delay factors detected. School will proceed on the standard 8:35 AM schedule.`;
+                advisory.dataset.tone = 'clear';
+                advisory.innerHTML = `<i class="fa-solid fa-circle-check" style="color:var(--green)"></i><strong>Normal day expected for ${day}:</strong> Carroll High School should start at 8:35 AM.`;
             }
 
-            // Render Risk Factor List
+            // Risk factors, strongest first
+            const factors = (risk && risk.terms.length)
+                ? risk.terms.map(t => ({ name: t.name, detail: t.detail, risk: t.d >= 4 ? 'Critical' : t.d >= 2.5 ? 'High' : t.d >= 1 ? 'Moderate' : 'Low' }))
+                : [
+                    { name: 'Road surface', risk: 'Optimal', detail: 'No snow or ice expected before buses' },
+                    { name: 'Bus-stop wind chill', risk: 'Optimal', detail: risk ? `${Math.round(risk.wc)}°F, 6–8 AM` : '--' }
+                  ];
             const factorsContainer = document.getElementById('risk-factors-list');
             factorsContainer.innerHTML = '';
-            factorList.forEach(f => {
-                const tag = f.risk === 'Critical' ? 'tag-critical' : f.risk === 'High' ? 'tag-high' : f.risk === 'Moderate' ? 'tag-moderate' : f.risk === 'Low' ? 'tag-moderate' : 'tag-ok';
+            factors.forEach(f => {
+                const tag = f.risk === 'Critical' ? 'tag-critical' : f.risk === 'High' ? 'tag-high' : (f.risk === 'Moderate' || f.risk === 'Low') ? 'tag-moderate' : 'tag-ok';
                 const item = document.createElement('div');
                 item.className = 'factor';
-                item.innerHTML = `
-                    <div>
-                        <div class="f-name">${f.name}</div>
-                        <div class="f-detail">${f.detail}</div>
-                    </div>
-                    <span class="tag ${tag}">${f.risk}</span>
-                `;
+                item.innerHTML = `<div><div class="f-name"></div><div class="f-detail"></div></div><span class="tag ${tag}"></span>`;
+                item.querySelector('.f-name').textContent = f.name;
+                item.querySelector('.f-detail').textContent = f.detail;
+                item.querySelector('.tag').textContent = f.risk;
                 factorsContainer.appendChild(item);
             });
 
-            // Populate Timeline Slider
+            // Timeline
             const timelineContainer = document.getElementById('hourly-scroll');
             timelineContainer.innerHTML = '';
-            for (let i = targetIdx; i < targetIdx + 24; i++) {
-                if (!h.time[i]) break;
-                const dt = new Date(h.time[i]);
-                let hrs = dt.getHours();
-                const ampm = hrs >= 12 ? 'PM' : 'AM';
-                hrs = hrs % 12 || 12;
-
+            for (let i = idx; i < idx + 24 && i < rows.length; i++) {
+                const r = rows[i];
                 const card = document.createElement('div');
-                card.className = 'hour' + (i === targetIdx ? ' is-first' : '');
+                card.className = 'hour' + (i === idx ? ' is-first' : '');
                 card.innerHTML = `
-                    <span class="h-time">${hrs} ${ampm}</span>
-                    <span class="h-icon"><i class="fa-solid ${getWeatherIcon(h.weather_code[i])}"></i></span>
-                    <span class="h-temp num">${Math.round(h.temperature_2m[i])}°</span>
-                    <span class="h-pop num"><i class="fa-solid fa-droplet"></i>${h.precipitation_probability[i]}%</span>
+                    <span class="h-time">${fmtHour(r.local)}</span>
+                    <span class="h-icon"><i class="fa-solid ${getWeatherIcon(r.code)}"></i></span>
+                    <span class="h-temp num">${Math.round(r.temp)}°</span>
+                    <span class="h-pop num"><i class="fa-solid fa-droplet"></i>${r.pop == null ? '--' : r.pop}%</span>
                 `;
                 timelineContainer.appendChild(card);
             }
@@ -599,9 +738,10 @@ html,body{margin:0;padding:0}body{justify-content:flex-start}.header-wrap{order:
         slider.addEventListener('mouseup', () => { isDown = false; slider.classList.replace('cursor-grabbing', 'cursor-grab'); });
         slider.addEventListener('mousemove', (e) => { if(!isDown) return; e.preventDefault(); const x = e.pageX - slider.offsetLeft; const walk = (x - startX) * 2; slider.scrollLeft = scrollLeft - walk; });
 
-        /* Initial Setup */
+        /* Initial setup; refresh quietly every 30 minutes so an open tab stays current */
         window.addEventListener('load', () => {
             fetchWeatherData();
+            setInterval(() => fetchWeatherData(true), 30 * 60 * 1000);
         });
     </script>
 
