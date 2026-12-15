@@ -102,7 +102,7 @@ html,body{margin:0;padding:0}body{justify-content:flex-start}.header-wrap{order:
 /* Meters */
 .meter { height: 8px; border-radius: 999px; background: var(--inset); overflow: hidden; }
 .meter-fill { height: 100%; border-radius: inherit; transition: width 1s var(--ease); }
-.meter-fill.amber { background: var(--amber); } .meter-fill.rose { background: var(--rose); }
+.meter-fill.green { background: var(--green); } .meter-fill.amber { background: var(--amber); } .meter-fill.rose { background: var(--rose); }
 .gauge-top { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
 .gauge-name { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--text-2); }
 .gauge-val { font-size: 26px; font-weight: 600; color: #fff; }
@@ -217,10 +217,18 @@ html,body{margin:0;padding:0}body{justify-content:flex-start}.header-wrap{order:
             </section>
 
             <!-- Delay & closure outlook -->
-            <section class="card rise lg:col-span-4 flex flex-col gap-6">
+            <section class="card rise lg:col-span-4 flex flex-col gap-5">
                 <div class="card-title" style="margin-bottom:0">
                     <span class="eyebrow"><i class="fa-solid fa-chart-simple"></i>Delay &amp; closure outlook</span>
                     <span class="text-[11px] font-medium" style="color:var(--text-3)" id="model-accuracy-badge">Next school day</span>
+                </div>
+
+                <div>
+                    <div class="gauge-top">
+                        <span class="gauge-name"><i class="fa-solid fa-circle-check" style="color:var(--green)"></i>Regular day</span>
+                        <span id="normal-prob-val" class="gauge-val num">0%</span>
+                    </div>
+                    <div class="meter"><div id="normal-prob-bar" class="meter-fill green" style="width:0%"></div></div>
                 </div>
 
                 <div>
@@ -666,13 +674,16 @@ html,body{margin:0;padding:0}body{justify-content:flex-start}.header-wrap{order:
             document.getElementById('m-uv').textContent = cur.uv.toFixed(1).replace(/\.0$/, '');
 
             // Outlook
-            const pct = p => Math.round(clamp(p * 100, 0, 99));
-            const delayPct = risk ? pct(risk.pDelay) : 0;
-            const closePct = risk ? pct(risk.pClose) : 0;
-            document.getElementById('delay-prob-val').textContent = delayPct + "%";
-            document.getElementById('delay-prob-bar').style.width = delayPct + "%";
-            document.getElementById('close-prob-val').textContent = closePct + "%";
-            document.getElementById('close-prob-bar').style.width = closePct + "%";
+            // Regular day, delay and closure always add up to 100% (largest-remainder rounding)
+            const probs = risk ? [1 - risk.pAny, risk.pDelay, risk.pClose] : [1, 0, 0];
+            const whole = probs.map(p => Math.floor(p * 100));
+            const order = probs.map((p, i) => [p * 100 - whole[i], i]).sort((a, b) => b[0] - a[0]);
+            for (let k = 0, left = 100 - whole.reduce((a, b) => a + b, 0); k < left; k++) whole[order[k][1]]++;
+            const label = (p, w) => p < 0.005 ? '<1%' : p > 0.995 ? '>99%' : w + '%';
+            ['normal', 'delay', 'close'].forEach((id, i) => {
+                document.getElementById(`${id}-prob-val`).textContent = label(probs[i], whole[i]);
+                document.getElementById(`${id}-prob-bar`).style.width = whole[i] + '%';
+            });
             document.getElementById('model-accuracy-badge').textContent = risk ? `${day} · ${risk.confidence.toLowerCase()} confidence` : day;
 
             const advisory = document.getElementById('advisory-summary');
